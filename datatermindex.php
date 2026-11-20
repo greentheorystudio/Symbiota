@@ -92,10 +92,12 @@ if($model && !in_array($model, $availableModels, true)){
                         }
                         if(contentWidth.value >= 1023){
                             showSidePanel.value = true;
+                        }
+                        if(contentWidth.value >= 1200){
                             sidePanelWidth.value = 500;
                         }
                         else{
-                            sidePanelWidth.value = 300;
+                            sidePanelWidth.value = 400;
                         }
                         console.log(contentWidth.value);
                     }
