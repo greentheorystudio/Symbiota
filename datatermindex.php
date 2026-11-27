@@ -42,6 +42,13 @@ if($model && !in_array($model, $availableModels, true)){
                             <q-btn dense flat round icon="home" @click="goToHomepage"></q-btn>
                             <q-btn v-if="contentWidth < 1023" dense flat round icon="menu" @click="toggleSidePanel"></q-btn>
                         </q-toolbar>
+                        <template v-if="collectionOptionArr.length > 0">
+                            <q-toolbar class="row justify-end">
+                                <div class="q-mb-xs col-5">
+                                    <selector-input-element :options="domainOptionArr" :value="selectedDomain" @update:value="updateDomain"></selector-input-element>
+                                </div>
+                            </q-toolbar>
+                        </template>
                     </q-header>
                     <q-drawer show-if-above v-model="showSidePanel" side="right" :behavior="behaviorMode" :width="sidePanelWidth" bordered elevated>
                         <!-- drawer content -->
@@ -57,29 +64,82 @@ if($model && !in_array($model, $availableModels, true)){
         <?php
         include_once(__DIR__ . '/config/footer-includes.php');
         ?>
+        <script src="<?php echo $GLOBALS['CLIENT_ROOT']; ?>/components/input-elements/selectorInputElement.js?ver=<?php echo $GLOBALS['JS_VERSION']; ?>" type="text/javascript"></script>
         <script type="text/javascript">
             const termIndexModule = Vue.createApp({
+                components: {
+                    'selector-input-element': selectorInputElement
+                },
                 setup() {
                     const baseStore = useBaseStore();
-                    const collectionStore = useCollectionStore();
 
                     const behaviorMode = Vue.computed(() => {
                         return contentWidth.value > 1023 ? 'desktop' : 'mobile';
                     });
                     const clientRoot = baseStore.getClientRoot;
+                    const collectionDataArr = Vue.ref([]);
+                    const collectionOptionArr = Vue.computed(() => {
+                        const returnArr = [];
+                        collectionDataArr.value.forEach((collection) => {
+                            let label = '';
+                            if(collection['institutioncode'] || collection['collectioncode']){
+                                label += '(';
+                                if(collection['institutioncode']){
+                                    label += collection['institutioncode'];
+                                }
+                                if(collection['institutioncode'] && collection['collectioncode']){
+                                    label += ':';
+                                }
+                                if(collection['collectioncode']){
+                                    label += collection['collectioncode'];
+                                }
+                                label += ') ';
+                            }
+                            label += collection['collectionname'];
+                            returnArr.push({value: collection['collid'], label: label});
+                        });
+                        return returnArr;
+                    });
                     const collId = COLLID;
                     const containerRef = Vue.ref(null);
                     const contentHeight = Vue.ref(null);
                     const contentRef = Vue.ref(null);
                     const contentWidth = Vue.ref(null);
+                    const domainOptionArr = Vue.computed(() => {
+                        const defaultOptionArr = [{value: 'global', label: 'Global Terms'}];
+                        return defaultOptionArr.concat(collectionOptionArr.value);
+                    });
                     const model = MODEL;
                     const portalTitle = baseStore.getDefaultTitle;
+                    const selectedDomain = Vue.ref('global');
                     const showSidePanel = Vue.ref(false);
                     const sidePanelWidth = Vue.ref(false);
                     const term = TERM;
 
                     function goToHomepage() {
                         window.location.href = clientRoot + '/index.php';
+                    }
+
+                    function setCollectionDataArr() {
+                        const formData = new FormData();
+                        formData.append('action', 'getCollectionArr');
+                        fetch(collectionApiUrl, {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then((response) => response.json())
+                        .then((collectionArr) => {
+                            collectionArr.forEach((collection) => {
+                                if(
+                                    collection['configjson'] &&
+                                    ((collection['configjson'].hasOwnProperty('locationMofExtension') && Object.keys(collection['configjson']['locationMofExtension']['dataFields']).length > 0) ||
+                                    (collection['configjson'].hasOwnProperty('eventMofExtension') && Object.keys(collection['configjson']['eventMofExtension']['dataFields']).length > 0) ||
+                                    (collection['configjson'].hasOwnProperty('occurrenceMofExtension') && Object.keys(collection['configjson']['occurrenceMofExtension']['dataFields']).length > 0))
+                                ){
+                                    collectionDataArr.value.push(collection);
+                                }
+                            });
+                        });
                     }
 
                     function setDimensions() {
@@ -99,16 +159,20 @@ if($model && !in_array($model, $availableModels, true)){
                         else{
                             sidePanelWidth.value = 400;
                         }
-                        console.log(contentWidth.value);
                     }
 
                     function toggleSidePanel() {
                         showSidePanel.value = !showSidePanel.value;
                     }
 
+                    function updateDomain(value) {
+
+                    }
+
                     Vue.onMounted(() => {
                         window.addEventListener('resize', setDimensions);
                         setDimensions();
+                        setCollectionDataArr();
                         /*if(Number(collId) > 0){
                             collectionStore.setCollection(collId, () => {
                                 if(!isEditor.value){
@@ -127,14 +191,18 @@ if($model && !in_array($model, $availableModels, true)){
                     return {
                         behaviorMode,
                         clientRoot,
+                        collectionOptionArr,
                         containerRef,
                         contentRef,
                         contentWidth,
+                        domainOptionArr,
                         portalTitle,
+                        selectedDomain,
                         showSidePanel,
                         sidePanelWidth,
                         goToHomepage,
-                        toggleSidePanel
+                        toggleSidePanel,
+                        updateDomain
                     }
                 }
             });
