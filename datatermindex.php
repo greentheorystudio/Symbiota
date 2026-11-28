@@ -3,12 +3,19 @@ include_once(__DIR__ . '/config/symbbase.php');
 header('Content-Type: text/html; charset=UTF-8' );
 
 $collid = array_key_exists('collid', $_REQUEST) ? (int)$_REQUEST['collid'] : 0;
-$model = (array_key_exists('model', $_REQUEST) && $_REQUEST['model']) ? preg_replace('/[^A-Za-z0-9]/', '', (string)$_REQUEST['model']) : '';
-$term = (array_key_exists('term', $_REQUEST) && $_REQUEST['term']) ? preg_replace('/[^A-Za-z0-9]/', '', (string)$_REQUEST['term']) : '';
+$domain = (array_key_exists('domain', $_REQUEST) && $_REQUEST['domain']) ? htmlspecialchars((string)$_REQUEST['domain']) : '';
+$term = (array_key_exists('term', $_REQUEST) && $_REQUEST['term']) ? htmlspecialchars((string)$_REQUEST['term']) : '';
 
-$availableModels = array('mof', 'occurrence');
-if($model && !in_array($model, $availableModels, true)){
-    $model = '';
+$availableDomains = array(
+    'occurrence',
+    'occurrence-determination',
+    'media',
+    'occurrence-genetic',
+    'occurrence-collecting-event',
+    'occurrence-location'
+);
+if($domain && !in_array($domain, $availableDomains, true)){
+    $domain = '';
     $term = '';
 }
 ?>
@@ -25,7 +32,7 @@ if($model && !in_array($model, $availableModels, true)){
         <link href="<?php echo $GLOBALS['CLIENT_ROOT']; ?>/css/main.css?ver=<?php echo $GLOBALS['CSS_VERSION']; ?>" rel="stylesheet" type="text/css"/>
         <script type="text/javascript">
             const COLLID = <?php echo $collid; ?>;
-            const MODEL = '<?php echo $model; ?>';
+            const DOMAIN = '<?php echo $domain; ?>';
             const TERM = '<?php echo $term; ?>';
         </script>
     </head>
@@ -105,7 +112,6 @@ if($model && !in_array($model, $availableModels, true)){
                         });
                         return returnArr;
                     });
-                    const collId = COLLID;
                     const containerRef = Vue.ref(null);
                     const contentHeight = Vue.ref(null);
                     const contentRef = Vue.ref(null);
@@ -121,7 +127,9 @@ if($model && !in_array($model, $availableModels, true)){
                         {value: 'occurrence-collecting-event', label: 'Event'},
                         {value: 'occurrence-location', label: 'Location'}
                     ]);
-                    const model = MODEL;
+                    const initialCollId = COLLID;
+                    const initialDomain = DOMAIN;
+                    const initialTerm = TERM;
                     const portalTitle = baseStore.getDefaultTitle;
                     const selectedCategory = Vue.ref('global');
                     const selectedCategoryDomainOptionsArr = Vue.computed(() => {
@@ -149,8 +157,7 @@ if($model && !in_array($model, $availableModels, true)){
                     const selectedDomain = Vue.ref('occurrence');
                     const showSidePanel = Vue.ref(false);
                     const sidePanelWidth = Vue.ref(false);
-                    const term = TERM;
-
+                    
                     function goToHomepage() {
                         window.location.href = clientRoot + '/index.php';
                     }
