@@ -81,6 +81,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                 setup() {
                     const baseStore = useBaseStore();
 
+                    const appInitialized = Vue.ref(false);
                     const behaviorMode = Vue.computed(() => {
                         return contentWidth.value > 1023 ? 'desktop' : 'mobile';
                     });
@@ -116,6 +117,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                     const contentHeight = Vue.ref(null);
                     const contentRef = Vue.ref(null);
                     const contentWidth = Vue.ref(null);
+                    const domainData = Vue.ref({});
                     const domainOptionsArr = Vue.computed(() => {
                         return selectedCategory.value === 'global' ? globalDomainOptionsArr.value : selectedCategoryDomainOptionsArr.value;
                     });
@@ -181,6 +183,17 @@ if($domain && !in_array($domain, $availableDomains, true)){
                                     collectionDataArr.value.push(collection);
                                 }
                             });
+                            if(Number(initialCollId) > 0){
+                                selectedCategory.value = initialCollId.toString();
+                                if(initialDomain.length > 0){
+                                    selectedDomain.value = initialDomain;
+                                    setCollectionDomainData();
+                                    if(initialTerm.length > 0){
+                                        //scrollToTerm(initialTerm);
+                                    }
+                                }
+                                appInitialized.value = true;
+                            }
                         });
                     }
 
@@ -203,35 +216,69 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         }
                     }
 
+                    function setCollectionDomainData() {
+                        if(selectedDomain.value === 'occurrence'){
+                            domainData.value = Object.assign({}, selectedCollection.value['configjson']['occurrenceMofExtension']['dataFields']);
+                        }
+                        else if(selectedDomain.value === 'occurrence-collecting-event'){
+                            domainData.value = Object.assign({}, selectedCollection.value['configjson']['eventMofExtension']['dataFields']);
+                        }
+                        else if(selectedDomain.value === 'occurrence-location'){
+                            domainData.value = Object.assign({}, selectedCollection.value['configjson']['locationMofExtension']['dataFields']);
+                        }
+                    }
+
+                    function setGlobalDomainData(callback = null) {
+                        const dataUrl = fieldDefinitionsUrlPrefix + selectedDomain.value + '.json?ver=' + Date.now();
+                        fetch(dataUrl)
+                        .then((response) => {
+                            return response.ok ? response.json() : null;
+                        })
+                        .then((data) => {
+                            domainData.value = Object.assign({}, data);
+                            if(callback){
+                                callback();
+                            }
+                        });
+                    }
+
                     function toggleSidePanel() {
                         showSidePanel.value = !showSidePanel.value;
                     }
 
                     function updateCategory(value) {
                         selectedCategory.value = value;
+                        selectedDomain.value = domainOptionsArr.value[0]['value'];
                     }
 
                     function updateDomain(value) {
                         selectedDomain.value = value;
+                        if(selectedCollection.value){
+                            setCollectionDomainData();
+                        }
+                        else{
+                            setGlobalDomainData();
+                        }
                     }
 
                     Vue.onMounted(() => {
                         window.addEventListener('resize', setDimensions);
                         setDimensions();
                         setCollectionDataArr();
-                        /*if(Number(collId) > 0){
-                            collectionStore.setCollection(collId, () => {
-                                if(!isEditor.value){
-                                    window.location.href = clientRoot + '/index.php';
-                                }
-                            });
+                        if(Number(initialCollId) === 0){
+                            if(initialDomain.length > 0){
+                                selectedDomain.value = initialDomain;
+                                setGlobalDomainData(() => {
+                                    if(initialTerm.length > 0){
+                                        //scrollToTerm(initialTerm);
+                                    }
+                                    appInitialized.value = true;
+                                });
+                            }
+                            else{
+                                appInitialized.value = true;
+                            }
                         }
-                        else if(model !== ''){
-                            setModelFieldData();
-                        }
-                        else{
-                            window.location.href = clientRoot + '/index.php';
-                        }*/
                     });
 
                     return {
