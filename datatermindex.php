@@ -18,7 +18,7 @@ if($model && !in_array($model, $availableModels, true)){
     include_once(__DIR__ . '/config/header-includes.php');
     ?>
     <head>
-        <title><?php echo $GLOBALS['DEFAULT_TITLE']; ?> Field Index</title>
+        <title><?php echo $GLOBALS['DEFAULT_TITLE']; ?> Data Terms</title>
         <meta name="description" content="<?php echo $GLOBALS['DEFAULT_TITLE']; ?> portal field index">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link href="<?php echo $GLOBALS['CLIENT_ROOT']; ?>/css/base.css?ver=<?php echo $GLOBALS['CSS_VERSION']; ?>" rel="stylesheet" type="text/css"/>
@@ -42,13 +42,14 @@ if($model && !in_array($model, $availableModels, true)){
                             <q-btn dense flat round icon="home" @click="goToHomepage"></q-btn>
                             <q-btn v-if="contentWidth < 1023" dense flat round icon="menu" @click="toggleSidePanel"></q-btn>
                         </q-toolbar>
-                        <template v-if="collectionOptionArr.length > 0">
-                            <q-toolbar class="row justify-end">
-                                <div class="q-mb-xs col-5">
-                                    <selector-input-element :options="domainOptionArr" :value="selectedDomain" @update:value="updateDomain"></selector-input-element>
-                                </div>
-                            </q-toolbar>
-                        </template>
+                        <div class="q-px-sm row justify-end q-gutter-sm">
+                            <div v-if="collectionOptionArr.length > 0" class="q-mb-xs col-12 col-sm-6 col-md-4">
+                                <selector-input-element label="Category" :options="categoryOptionArr" :value="selectedCategory" @update:value="updateCategory"></selector-input-element>
+                            </div>
+                            <div class="q-mb-xs col-12 col-sm-4 col-md-2">
+                                <selector-input-element label="Domain" :options="domainOptionsArr" :value="selectedDomain" @update:value="updateDomain"></selector-input-element>
+                            </div>
+                        </div>
                     </q-header>
                     <q-drawer show-if-above v-model="showSidePanel" side="right" :behavior="behaviorMode" :width="sidePanelWidth" bordered elevated>
                         <!-- drawer content -->
@@ -75,6 +76,10 @@ if($model && !in_array($model, $availableModels, true)){
 
                     const behaviorMode = Vue.computed(() => {
                         return contentWidth.value > 1023 ? 'desktop' : 'mobile';
+                    });
+                    const categoryOptionArr = Vue.computed(() => {
+                        const defaultOptionArr = [{value: 'global', label: 'Global Terms'}];
+                        return defaultOptionArr.concat(collectionOptionArr.value);
                     });
                     const clientRoot = baseStore.getClientRoot;
                     const collectionDataArr = Vue.ref([]);
@@ -105,13 +110,43 @@ if($model && !in_array($model, $availableModels, true)){
                     const contentHeight = Vue.ref(null);
                     const contentRef = Vue.ref(null);
                     const contentWidth = Vue.ref(null);
-                    const domainOptionArr = Vue.computed(() => {
-                        const defaultOptionArr = [{value: 'global', label: 'Global Terms'}];
-                        return defaultOptionArr.concat(collectionOptionArr.value);
+                    const domainOptionsArr = Vue.computed(() => {
+                        return selectedCategory.value === 'global' ? globalDomainOptionsArr.value : selectedCategoryDomainOptionsArr.value;
                     });
+                    const globalDomainOptionsArr = Vue.ref([
+                        {value: 'occurrence', label: 'Occurrence'},
+                        {value: 'occurrence-determination', label: 'Determination'},
+                        {value: 'media', label: 'Media'},
+                        {value: 'occurrence-genetic', label: 'Genetic'},
+                        {value: 'occurrence-collecting-event', label: 'Event'},
+                        {value: 'occurrence-location', label: 'Location'}
+                    ]);
                     const model = MODEL;
                     const portalTitle = baseStore.getDefaultTitle;
-                    const selectedDomain = Vue.ref('global');
+                    const selectedCategory = Vue.ref('global');
+                    const selectedCategoryDomainOptionsArr = Vue.computed(() => {
+                        const returnArr = [];
+                        if(selectedCategory.value !== 'global'){
+                            if(selectedCollection.value['configjson'].hasOwnProperty('occurrenceMofExtension') && Object.keys(selectedCollection.value['configjson']['occurrenceMofExtension']['dataFields']).length > 0){
+                                returnArr.push({value: 'occurrence', label: 'Occurrence'});
+                            }
+                            if(selectedCollection.value['configjson'].hasOwnProperty('eventMofExtension') && Object.keys(selectedCollection.value['configjson']['eventMofExtension']['dataFields']).length > 0){
+                                returnArr.push({value: 'occurrence-collecting-event', label: 'Event'});
+                            }
+                            if(selectedCollection.value['configjson'].hasOwnProperty('locationMofExtension') && Object.keys(selectedCollection.value['configjson']['locationMofExtension']['dataFields']).length > 0){
+                                returnArr.push({value: 'occurrence-location', label: 'Location'});
+                            }
+                        }
+                        return returnArr;
+                    });
+                    const selectedCollection = Vue.computed(() => {
+                        let returnVal = null;
+                        if(selectedCategory.value !== 'global'){
+                            returnVal = collectionDataArr.value.find(collection => collection['collid'].toString() === selectedCategory.value.toString());
+                        }
+                        return returnVal;
+                    });
+                    const selectedDomain = Vue.ref('occurrence');
                     const showSidePanel = Vue.ref(false);
                     const sidePanelWidth = Vue.ref(false);
                     const term = TERM;
@@ -165,8 +200,12 @@ if($model && !in_array($model, $availableModels, true)){
                         showSidePanel.value = !showSidePanel.value;
                     }
 
-                    function updateDomain(value) {
+                    function updateCategory(value) {
+                        selectedCategory.value = value;
+                    }
 
+                    function updateDomain(value) {
+                        selectedDomain.value = value;
                     }
 
                     Vue.onMounted(() => {
@@ -190,18 +229,21 @@ if($model && !in_array($model, $availableModels, true)){
 
                     return {
                         behaviorMode,
+                        categoryOptionArr,
                         clientRoot,
                         collectionOptionArr,
                         containerRef,
                         contentRef,
                         contentWidth,
-                        domainOptionArr,
+                        domainOptionsArr,
                         portalTitle,
+                        selectedCategory,
                         selectedDomain,
                         showSidePanel,
                         sidePanelWidth,
                         goToHomepage,
                         toggleSidePanel,
+                        updateCategory,
                         updateDomain
                     }
                 }
