@@ -269,7 +269,8 @@ if($domain && !in_array($domain, $availableDomains, true)){
                     });
                     const termTableRef = Vue.ref(null);
                     const termTableStyle = Vue.computed(() => {
-                        return 'width: ' + (contentWidth.value - sidePanelWidth.value) + 'px;height: ' + contentHeight.value + 'px;';
+                        const width = contentWidth.value > 1023 ? (contentWidth.value - sidePanelWidth.value) : contentWidth.value;
+                        return 'width: ' + width + 'px;height: ' + contentHeight.value + 'px;';
                     });
 
                     function copyTermUriToClipboard(uri) {
