@@ -149,7 +149,6 @@ if($domain && !in_array($domain, $availableDomains, true)){
                     const { showNotification } = useCore();
                     const baseStore = useBaseStore();
 
-                    const appInitialized = Vue.ref(false);
                     const behaviorMode = Vue.computed(() => {
                         return contentWidth.value > 1023 ? 'desktop' : 'mobile';
                     });
@@ -347,7 +346,6 @@ if($domain && !in_array($domain, $availableDomains, true)){
                                         }, 200);
                                     }
                                 }
-                                appInitialized.value = true;
                             }
                         });
                     }
@@ -439,7 +437,6 @@ if($domain && !in_array($domain, $availableDomains, true)){
                                         scrollToTerm(initialTerm);
                                     }, 200);
                                 }
-                                appInitialized.value = true;
                             });
                         }
                     });
