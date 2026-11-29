@@ -42,19 +42,21 @@ if($domain && !in_array($domain, $availableDomains, true)){
             <div ref="containerRef" class="fullscreen">
                 <q-layout view="hHh lpR fFf">
                     <q-header elevated class="bg-primary text-white">
-                        <q-toolbar>
-                            <q-toolbar-title>
-                                {{ portalTitle + ' Data Terms' }}
-                            </q-toolbar-title>
-                            <q-btn dense flat round icon="home" @click="goToHomepage"></q-btn>
-                            <q-btn v-if="contentWidth < 1023" dense flat round icon="menu" @click="toggleSidePanel"></q-btn>
-                        </q-toolbar>
-                        <div class="q-px-sm row justify-end q-gutter-sm">
-                            <div v-if="collectionOptionArr.length > 0" class="q-mb-xs col-12 col-sm-6 col-md-4">
-                                <selector-input-element label="Category" :options="categoryOptionArr" :value="selectedCategory" @update:value="updateCategory"></selector-input-element>
-                            </div>
-                            <div class="q-mb-xs col-12 col-sm-4 col-md-2">
-                                <selector-input-element label="Domain" :options="domainOptionsArr" :value="selectedDomain" @update:value="updateDomain"></selector-input-element>
+                        <div ref="headerRef">
+                            <q-toolbar>
+                                <q-toolbar-title>
+                                    {{ portalTitle + ' Data Terms' }}
+                                </q-toolbar-title>
+                                <q-btn dense flat round icon="home" @click="goToHomepage"></q-btn>
+                                <q-btn v-if="contentWidth < 1023" dense flat round icon="menu" @click="toggleSidePanel"></q-btn>
+                            </q-toolbar>
+                            <div class="q-px-sm row justify-end q-gutter-sm">
+                                <div v-if="collectionOptionArr.length > 0" class="q-mb-xs col-12 col-sm-6 col-md-4">
+                                    <selector-input-element label="Category" :options="categoryOptionArr" :value="selectedCategory" @update:value="updateCategory"></selector-input-element>
+                                </div>
+                                <div class="q-mb-xs col-12 col-sm-4 col-md-2">
+                                    <selector-input-element label="Domain" :options="domainOptionsArr" :value="selectedDomain" @update:value="updateDomain"></selector-input-element>
+                                </div>
                             </div>
                         </div>
                     </q-header>
@@ -62,8 +64,66 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         <!-- drawer content -->
                     </q-drawer>
                     <q-page-container>
-                        <div ref="contentRef" class="fit">
-
+                        <div ref="contentRef">
+                            <q-table ref="termTableRef" :style="termTableStyle" class="overflow-auto" flat :rows="termDisplayArr" :columns="[]" row-key="key" virtual-scroll binary-state-sort grid hide-no-data hide-header hide-bottom :rows-per-page-options="[0]" separator="none">
+                                <template #item="props">
+                                    <div class="q-pa-md col-12 grid-style-transition">
+                                        <q-card :class="props.selected ? $q.dark.isActive ? 'bg-grey-9' : 'bg-grey-2' : ''">
+                                            <q-card-section class="row justify-between">
+                                                <div class="text-h5">{{ props.row['header'] }}</div>
+                                                <div>
+                                                    <div v-if="props.row['source']">
+                                                        <a :href="props.row['source']" target="_blank" aria-label="External link: Go to source - Opens in separate tab" tabindex="0"><span class="text-body2 text-bold text-blue-8">Go to source &rarr;</span></a>
+                                                    </div>
+                                                </div>
+                                            </q-card-section>
+                                            <q-separator></q-separator>
+                                            <q-list dense>
+                                                <q-item class="bg-grey-2 row">
+                                                    <q-item-section side class="col-2">
+                                                        <q-item-label class="text-black text-bold">URI</q-item-label>
+                                                    </q-item-section>
+                                                    <q-item-section class="col-10">
+                                                        {{ props.row['key'] }}
+                                                    </q-item-section>
+                                                </q-item>
+                                                <q-item class="row">
+                                                    <q-item-section side class="col-2">
+                                                        <q-item-label class="text-black text-bold">Label</q-item-label>
+                                                    </q-item-section>
+                                                    <q-item-section class="col-10">
+                                                        {{ props.row['label'] }}
+                                                    </q-item-section>
+                                                </q-item>
+                                                <q-item class="bg-grey-2 row">
+                                                    <q-item-section side class="col-2">
+                                                        <q-item-label class="text-black text-bold">Definition</q-item-label>
+                                                    </q-item-section>
+                                                    <q-item-section class="col-10">
+                                                        {{ props.row['definition'] }}
+                                                    </q-item-section>
+                                                </q-item>
+                                                <q-item class="row">
+                                                    <q-item-section side class="col-2">
+                                                        <q-item-label class="text-black text-bold">Comments</q-item-label>
+                                                    </q-item-section>
+                                                    <q-item-section class="col-10">
+                                                        {{ props.row['comments'] }}
+                                                    </q-item-section>
+                                                </q-item>
+                                                <q-item class="bg-grey-2 row">
+                                                    <q-item-section side class="col-2">
+                                                        <q-item-label class="text-black text-bold">Example</q-item-label>
+                                                    </q-item-section>
+                                                    <q-item-section class="col-10">
+                                                        {{ props.row['examples'] }}
+                                                    </q-item-section>
+                                                </q-item>
+                                            </q-list>
+                                        </q-card>
+                                    </div>
+                                </template>
+                            </q-table>
                         </div>
                     </q-page-container>
                 </q-layout>
@@ -129,6 +189,14 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         {value: 'occurrence-collecting-event', label: 'Event'},
                         {value: 'occurrence-location', label: 'Location'}
                     ]);
+                    const headerArr = Vue.computed(() => {
+                        return Object.keys(termDisplayArr.value[0]);
+                    });
+                    const headerRef = Vue.ref(null);
+                    const indexTableRef = Vue.ref(null);
+                    const indexTableStyle = Vue.computed(() => {
+                        return 'width: ' + sidePanelWidth.value + 'px;height: ' + contentHeight.value + 'px;';
+                    });
                     const initialCollId = COLLID;
                     const initialDomain = DOMAIN;
                     const initialTerm = TERM;
@@ -159,6 +227,42 @@ if($domain && !in_array($domain, $availableDomains, true)){
                     const selectedDomain = Vue.ref('occurrence');
                     const showSidePanel = Vue.ref(false);
                     const sidePanelWidth = Vue.ref(false);
+                    const termDisplayArr = Vue.computed(() => {
+                        const returnArr = [];
+                        Object.keys(domainData.value).forEach(field => {
+                            const fieldData = Object.assign({}, domainData.value[field]);
+                            fieldData['key'] = field;
+                            if(!fieldData.hasOwnProperty('header') || !fieldData['header']){
+                                fieldData['header'] = field;
+                            }
+                            if(selectedCategory.value !== 'global' && fieldData.hasOwnProperty('definition') && fieldData['definition']){
+                                const definitionData = fieldData['definition'];
+                                fieldData['definition'] = (definitionData.hasOwnProperty('definition') && definitionData['definition']) ? definitionData['definition'] : null;
+                                fieldData['comments'] = (definitionData.hasOwnProperty('comments') && definitionData['comments']) ? definitionData['comments'] : null;
+                                fieldData['examples'] = (definitionData.hasOwnProperty('examples') && definitionData['examples']) ? definitionData['examples'] : null;
+                                fieldData['source'] = (definitionData.hasOwnProperty('source') && definitionData['source']) ? definitionData['source'] : null;
+                            }
+                            returnArr.push(fieldData);
+                        });
+                        returnArr.sort((a, b) => {
+                            return a['header'].localeCompare(b['header']);
+                        });
+                        return returnArr;
+                    });
+                    const termIndexDisplayArr = Vue.computed(() => {
+                        const returnArr = [];
+                        Object.keys(domainData.value).forEach(field => {
+                            returnArr.push({key: field, term: ((domainData.value[field].hasOwnProperty('header') && domainData.value[field]['header']) ? domainData.value[field]['header'] : field)});
+                        });
+                        returnArr.sort((a, b) => {
+                            return a['term'].localeCompare(b['term']);
+                        });
+                        return returnArr;
+                    });
+                    const termTableRef = Vue.ref(null);
+                    const termTableStyle = Vue.computed(() => {
+                        return 'width: ' + (contentWidth.value - sidePanelWidth.value) + 'px;height: ' + contentHeight.value + 'px;';
+                    });
                     
                     function goToHomepage() {
                         window.location.href = clientRoot + '/index.php';
@@ -203,7 +307,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         sidePanelWidth.value = null;
                         if(containerRef.value && contentRef.value){
                             contentWidth.value = containerRef.value.clientWidth;
-                            contentHeight.value = contentRef.value.clientHeight
+                            contentHeight.value = window.innerHeight - headerRef.value.clientHeight;
                         }
                         if(contentWidth.value >= 1023){
                             showSidePanel.value = true;
@@ -249,6 +353,13 @@ if($domain && !in_array($domain, $availableDomains, true)){
                     function updateCategory(value) {
                         selectedCategory.value = value;
                         selectedDomain.value = domainOptionsArr.value[0]['value'];
+                        setDimensions();
+                        if(selectedCollection.value){
+                            setCollectionDomainData();
+                        }
+                        else{
+                            setGlobalDomainData();
+                        }
                     }
 
                     function updateDomain(value) {
@@ -268,16 +379,13 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         if(Number(initialCollId) === 0){
                             if(initialDomain.length > 0){
                                 selectedDomain.value = initialDomain;
-                                setGlobalDomainData(() => {
-                                    if(initialTerm.length > 0){
-                                        //scrollToTerm(initialTerm);
-                                    }
-                                    appInitialized.value = true;
-                                });
                             }
-                            else{
+                            setGlobalDomainData(() => {
+                                if(initialTerm.length > 0){
+                                    //scrollToTerm(initialTerm);
+                                }
                                 appInitialized.value = true;
-                            }
+                            });
                         }
                     });
 
@@ -290,11 +398,19 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         contentRef,
                         contentWidth,
                         domainOptionsArr,
+                        headerArr,
+                        headerRef,
+                        indexTableRef,
+                        indexTableStyle,
                         portalTitle,
                         selectedCategory,
                         selectedDomain,
                         showSidePanel,
                         sidePanelWidth,
+                        termDisplayArr,
+                        termIndexDisplayArr,
+                        termTableRef,
+                        termTableStyle,
                         goToHomepage,
                         toggleSidePanel,
                         updateCategory,
