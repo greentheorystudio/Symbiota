@@ -84,7 +84,14 @@ if($domain && !in_array($domain, $availableDomains, true)){
                                                         <q-item-label class="text-black text-bold">URI</q-item-label>
                                                     </q-item-section>
                                                     <q-item-section class="col-10">
-                                                        {{ props.row['key'] }}
+                                                        <code>
+                                                            {{ getTermUri(props.row['key']) }}
+                                                            <q-icon role="button" class="q-ml-sm text-grey-8 cursor-pointer" name="content_copy" @click="copyTermUriToClipboard(getTermUri(props.row['key']))">
+                                                                <q-tooltip anchor="top middle" self="bottom middle" class="text-body2" :delay="1000" :offset="[10, 10]">
+                                                                    Copy to clipboard
+                                                                </q-tooltip>
+                                                            </q-icon>
+                                                        </code>
                                                     </q-item-section>
                                                 </q-item>
                                                 <q-item class="row">
@@ -139,6 +146,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                     'selector-input-element': selectorInputElement
                 },
                 setup() {
+                    const { showNotification } = useCore();
                     const baseStore = useBaseStore();
 
                     const appInitialized = Vue.ref(false);
@@ -263,6 +271,26 @@ if($domain && !in_array($domain, $availableDomains, true)){
                     const termTableStyle = Vue.computed(() => {
                         return 'width: ' + (contentWidth.value - sidePanelWidth.value) + 'px;height: ' + contentHeight.value + 'px;';
                     });
+
+                    function copyTermUriToClipboard(uri) {
+                        navigator.clipboard.writeText(uri)
+                        .then(() => {
+                            showNotification('positive','URL copied successfully');
+                        })
+                        .catch(() => {
+                            showNotification('negative', 'An error occurred while copying the URL to the clipboard');
+                        });
+                    }
+
+                    function getTermUri(term) {
+                        let copyUrl = window.location.href.includes('?') ? (window.location.href.substring(0, window.location.href.indexOf('?')) + '?') : (window.location.href + '?');
+                        if(selectedCategory.value !== 'global'){
+                            copyUrl += 'collid=' + selectedCategory.value + '&';
+                        }
+                        copyUrl += 'domain=' + selectedDomain.value + '&';
+                        copyUrl += 'term=' + term;
+                        return copyUrl;
+                    }
                     
                     function goToHomepage() {
                         window.location.href = clientRoot + '/index.php';
@@ -411,6 +439,8 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         termIndexDisplayArr,
                         termTableRef,
                         termTableStyle,
+                        copyTermUriToClipboard,
+                        getTermUri,
                         goToHomepage,
                         toggleSidePanel,
                         updateCategory,
