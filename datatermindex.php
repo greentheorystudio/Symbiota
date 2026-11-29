@@ -61,11 +61,19 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         </div>
                     </q-header>
                     <q-drawer show-if-above v-model="showSidePanel" side="right" :behavior="behaviorMode" :width="sidePanelWidth" bordered elevated>
-                        <!-- drawer content -->
+                        <q-table ref="termIndexTableRef" :style="termIndexTableStyle" class="overflow-auto" flat :rows="termIndexDisplayArr" :columns="[]" row-key="key" virtual-scroll binary-state-sort hide-no-data hide-header hide-bottom dense :rows-per-page-options="[0]" separator="none">
+                            <template v-slot:body="props">
+                                <q-tr :props="props">
+                                    <q-td class="text-right">
+                                        <div role="button" @click="scrollToTerm(props.row['key'])" aria-label="Scroll to term" tabindex="0" class="cursor-pointer text-h6">{{ props.row['term'] }}</div>
+                                    </q-td>
+                                </q-tr>
+                            </template>
+                        </q-table>
                     </q-drawer>
                     <q-page-container>
                         <div ref="contentRef">
-                            <q-table ref="termTableRef" :style="termTableStyle" class="overflow-auto" flat :rows="termDisplayArr" :columns="[]" row-key="key" virtual-scroll binary-state-sort grid hide-no-data hide-header hide-bottom :rows-per-page-options="[0]" separator="none">
+                            <q-table :style="termTableStyle" class="overflow-auto" flat :rows="termDisplayArr" :columns="[]" row-key="key" virtual-scroll binary-state-sort grid hide-no-data hide-header hide-bottom :rows-per-page-options="[0]" separator="none">
                                 <template #item="props">
                                     <div :ref="(el) => setCardRef(el, props.rowIndex)" class="q-pa-md col-12 grid-style-transition">
                                         <q-card :class="props.selected ? $q.dark.isActive ? 'bg-grey-9' : 'bg-grey-2' : ''">
@@ -267,7 +275,10 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         });
                         return returnArr;
                     });
-                    const termTableRef = Vue.ref(null);
+                    const termIndexTableRef = Vue.ref(null);
+                    const termIndexTableStyle = Vue.computed(() => {
+                        return 'width: ' + sidePanelWidth.value + 'px;height: ' + contentHeight.value + 'px;';
+                    });
                     const termTableStyle = Vue.computed(() => {
                         const width = contentWidth.value > 1023 ? (contentWidth.value - sidePanelWidth.value) : contentWidth.value;
                         return 'width: ' + width + 'px;height: ' + contentHeight.value + 'px;';
@@ -305,6 +316,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                             const duration = 1000;
                             Quasar.scroll.setVerticalScrollPosition(target, offset, duration);
                         }
+                        termIndexTableRef.value.scrollTo(0);
                     }
 
                     function scrollToTerm(term) {
@@ -372,12 +384,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         if(contentWidth.value >= 1023){
                             showSidePanel.value = true;
                         }
-                        if(contentWidth.value >= 1200){
-                            sidePanelWidth.value = 500;
-                        }
-                        else{
-                            sidePanelWidth.value = 400;
-                        }
+                        sidePanelWidth.value = 400;
                     }
 
                     function setCollectionDomainData() {
@@ -481,7 +488,8 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         sidePanelWidth,
                         termDisplayArr,
                         termIndexDisplayArr,
-                        termTableRef,
+                        termIndexTableRef,
+                        termIndexTableStyle,
                         termTableStyle,
                         copyTermUriToClipboard,
                         getTermUri,
