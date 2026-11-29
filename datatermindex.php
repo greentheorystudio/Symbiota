@@ -297,6 +297,16 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         window.location.href = clientRoot + '/index.php';
                     }
 
+                    function resetScrollers() {
+                        const el = cardRefs.value['0'];
+                        if(el){
+                            const target = Quasar.scroll.getScrollTarget(el);
+                            const offset = el.offsetTop;
+                            const duration = 1000;
+                            Quasar.scroll.setVerticalScrollPosition(target, offset, duration);
+                        }
+                    }
+
                     function scrollToTerm(term) {
                         const termElement = termDisplayArr.value.find(termData => termData['key'] === term);
                         if(termElement){
@@ -393,6 +403,11 @@ if($domain && !in_array($domain, $availableDomains, true)){
                             if(callback){
                                 callback();
                             }
+                            else{
+                                setTimeout(() => {
+                                    resetScrollers();
+                                }, 200);
+                            }
                         });
                     }
 
@@ -406,7 +421,9 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         setDimensions();
                         if(selectedCollection.value){
                             setCollectionDomainData();
-                            termTableRef.value.scrollTo(0, 'start');
+                            setTimeout(() => {
+                                resetScrollers();
+                            }, 200);
                         }
                         else{
                             setGlobalDomainData();
@@ -417,7 +434,9 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         selectedDomain.value = value;
                         if(selectedCollection.value){
                             setCollectionDomainData();
-                            termTableRef.value.scrollTo(0, 'start');
+                            setTimeout(() => {
+                                resetScrollers();
+                            }, 200);
                         }
                         else{
                             setGlobalDomainData();
