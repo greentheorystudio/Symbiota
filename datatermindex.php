@@ -67,7 +67,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         <div ref="contentRef">
                             <q-table ref="termTableRef" :style="termTableStyle" class="overflow-auto" flat :rows="termDisplayArr" :columns="[]" row-key="key" virtual-scroll binary-state-sort grid hide-no-data hide-header hide-bottom :rows-per-page-options="[0]" separator="none">
                                 <template #item="props">
-                                    <div class="q-pa-md col-12 grid-style-transition">
+                                    <div :ref="(el) => setCardRef(el, props.rowIndex)" class="q-pa-md col-12 grid-style-transition">
                                         <q-card :class="props.selected ? $q.dark.isActive ? 'bg-grey-9' : 'bg-grey-2' : ''">
                                             <q-card-section class="row justify-between">
                                                 <div class="text-h5">{{ props.row['header'] }}</div>
@@ -153,6 +153,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                     const behaviorMode = Vue.computed(() => {
                         return contentWidth.value > 1023 ? 'desktop' : 'mobile';
                     });
+                    const cardRefs = Vue.ref({});
                     const categoryOptionArr = Vue.computed(() => {
                         const defaultOptionArr = [{value: 'global', label: 'Global Terms'}];
                         return defaultOptionArr.concat(collectionOptionArr.value);
@@ -296,6 +297,26 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         window.location.href = clientRoot + '/index.php';
                     }
 
+                    function scrollToTerm(term) {
+                        const termElement = termDisplayArr.value.find(termData => termData['key'] === term);
+                        if(termElement){
+                            const index = termDisplayArr.value.indexOf(termElement);
+                            const el = cardRefs.value[index.toString()];
+                            if(el){
+                                const target = Quasar.scroll.getScrollTarget(el);
+                                const offset = el.offsetTop;
+                                const duration = 1000;
+                                Quasar.scroll.setVerticalScrollPosition(target, offset, duration);
+                            }
+                        }
+                    }
+
+                    function setCardRef(el, index) {
+                        if(el){
+                            cardRefs.value[index.toString()] = el;
+                        }
+                    }
+
                     function setCollectionDataArr() {
                         const formData = new FormData();
                         formData.append('action', 'getCollectionArr');
@@ -321,7 +342,9 @@ if($domain && !in_array($domain, $availableDomains, true)){
                                     selectedDomain.value = initialDomain;
                                     setCollectionDomainData();
                                     if(initialTerm.length > 0){
-                                        //scrollToTerm(initialTerm);
+                                        setTimeout(() => {
+                                            scrollToTerm(initialTerm);
+                                        }, 200);
                                     }
                                 }
                                 appInitialized.value = true;
@@ -384,6 +407,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         setDimensions();
                         if(selectedCollection.value){
                             setCollectionDomainData();
+                            termTableRef.value.scrollTo(0, 'start');
                         }
                         else{
                             setGlobalDomainData();
@@ -394,6 +418,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         selectedDomain.value = value;
                         if(selectedCollection.value){
                             setCollectionDomainData();
+                            termTableRef.value.scrollTo(0, 'start');
                         }
                         else{
                             setGlobalDomainData();
@@ -410,7 +435,9 @@ if($domain && !in_array($domain, $availableDomains, true)){
                             }
                             setGlobalDomainData(() => {
                                 if(initialTerm.length > 0){
-                                    //scrollToTerm(initialTerm);
+                                    setTimeout(() => {
+                                        scrollToTerm(initialTerm);
+                                    }, 200);
                                 }
                                 appInitialized.value = true;
                             });
@@ -442,6 +469,8 @@ if($domain && !in_array($domain, $availableDomains, true)){
                         copyTermUriToClipboard,
                         getTermUri,
                         goToHomepage,
+                        scrollToTerm,
+                        setCardRef,
                         toggleSidePanel,
                         updateCategory,
                         updateDomain
