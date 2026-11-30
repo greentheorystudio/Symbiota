@@ -74,11 +74,11 @@ const collectionMetadataBlock = {
             </div>
             <div>
                 <span class="text-body1 text-bold">Digital Metadata: </span>
-                <a class="text-blue-8" :href="(clientRoot + '/emlhandler.php?collid=' + collectionData['collid'])" target="_blank" aria-label="View EML file - Opens in separate tab" tabindex="0">
-                    EML File
+                <a class="text-blue-8 text-bold" :href="(clientRoot + '/emlhandler.php?collid=' + collectionData['collid'])" target="_blank" aria-label="View EML file - Opens in separate tab" tabindex="0">
+                    [EML File]
                 </a>
-                <a v-if="dataTermsExist" class="q-ml-sm text-blue-8" :href="(clientRoot + '/datatermindex.php?collid=' + collectionData['collid'])" target="_blank" aria-label="View data terms - Opens in separate tab" tabindex="0">
-                    Data Terms
+                <a v-if="dataTermsExist" class="q-ml-sm text-blue-8 text-bold" :href="(clientRoot + '/datatermindex.php?collid=' + collectionData['collid'])" target="_blank" aria-label="View data terms - Opens in separate tab" tabindex="0">
+                    [Data Terms]
                 </a>
             </div>
             <div v-if="collectionData['rights'] && rightsTerms.hasOwnProperty(collectionData['rights'])" class="column">
@@ -87,7 +87,7 @@ const collectionMetadataBlock = {
                     <a :href="collectionData['rights']" target="_blank" aria-label="View usage rights - Opens in separate tab" tabindex="0">
                         {{ rightsTerms[collectionData['rights']]['title'] }}
                     </a>
-                    <a class="text-bold" :href="rightsTerms[collectionData['rights']]['url']" target="_blank" aria-label="View usage rights legal text - Opens in separate tab" tabindex="0">
+                    <a class="text-blue-8 text-bold" :href="rightsTerms[collectionData['rights']]['url']" target="_blank" aria-label="View usage rights legal text - Opens in separate tab" tabindex="0">
                         [Full legal code]
                     </a>
                 </div>
