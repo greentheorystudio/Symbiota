@@ -87,17 +87,17 @@ const singleCountryAutoComplete = {
                                 <span class="text-bold">Examples: </span>{{ definition.examples }}
                             </div>
                         </template>
-                        <template v-if="definition.source">
-                            <div>
-                                <a :href="definition.source" target="_blank" aria-label="External link: Go to source - Opens in separate tab" :tabindex="tabindex"><span class="text-bold">Go to source</span></a>
-                            </div>
-                        </template>
+                        <div>
+                            <a :href="getFieldDefinitionUri(definition)" target="_blank" aria-label="External link: Open full definition - Opens in separate tab" :tabindex="tabindex"><span class="text-bold">Open full definition</span></a>
+                        </div>
                     </div>
                 </q-card>
             </q-dialog>
         </template>
     `,
     setup(props, context) {
+        const baseStore = useBaseStore();
+
         const autocompleteOptions = Vue.ref([]);
         const displayDefinitionPopup = Vue.ref(false);
 
@@ -117,6 +117,10 @@ const singleCountryAutoComplete = {
                     });
                 }
             }
+        }
+
+        function getFieldDefinitionUri(definition) {
+            return baseStore.getFieldDefinitionUri(definition);
         }
 
         function getOptions(val, update) {
@@ -152,6 +156,7 @@ const singleCountryAutoComplete = {
             autocompleteOptions,
             displayDefinitionPopup,
             blurAction,
+            getFieldDefinitionUri,
             getOptions,
             openDefinitionPopup,
             processValueChange

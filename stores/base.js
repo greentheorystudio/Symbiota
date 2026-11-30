@@ -136,6 +136,14 @@ const useBaseStore = Pinia.defineStore('base', {
         }
     },
     actions: {
+        getFieldDefinitionUri(fieldDefinition) {
+            let baseUri = window.location.origin + this.getClientRoot + '/datatermindex.php?';
+            if(fieldDefinition.hasOwnProperty('collid') && Number(fieldDefinition.collid) > 0){
+                baseUri += 'collid=' + fieldDefinition.collid + '&';
+            }
+            baseUri += 'domain=' + fieldDefinition.domain + '&term=' + fieldDefinition.key;
+            return baseUri;
+        },
         getGlobalConfigValue(prop, callback) {
             const formData = new FormData();
             formData.append('action', 'getGlobalConfigValue');
