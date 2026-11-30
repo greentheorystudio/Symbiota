@@ -552,11 +552,9 @@ const occurrenceVerbatimCoordinatesInputElement = {
                                 <span class="text-bold">Examples: </span>{{ definition.examples }}
                             </div>
                         </template>
-                        <template v-if="definition.source">
-                            <div>
-                                <a :href="definition.source" target="_blank" aria-label="External link: Go to source - Opens in separate tab" :tabindex="tabindex"><span class="text-bold">Go to source</span></a>
-                            </div>
-                        </template>
+                        <div>
+                            <a :href="getFieldDefinitionUri(definition)" target="_blank" aria-label="External link: Open full definition - Opens in separate tab" :tabindex="tabindex"><span class="text-bold">Open full definition</span></a>
+                        </div>
                     </div>
                 </q-card>
             </q-dialog>
@@ -567,9 +565,14 @@ const occurrenceVerbatimCoordinatesInputElement = {
     },
     setup(props, context) {
         const { showNotification } = useCore();
+        const baseStore = useBaseStore();
 
         const displayCoordinateToolPopup = Vue.ref(false);
         const displayDefinitionPopup = Vue.ref(false);
+
+        function getFieldDefinitionUri(definition) {
+            return baseStore.getFieldDefinitionUri(definition);
+        }
 
         function openDefinitionPopup() {
             displayDefinitionPopup.value = true;
@@ -746,6 +749,7 @@ const occurrenceVerbatimCoordinatesInputElement = {
         return {
             displayCoordinateToolPopup,
             displayDefinitionPopup,
+            getFieldDefinitionUri,
             openDefinitionPopup,
             parseDecimalCoordinates,
             processCoordinateToolData,

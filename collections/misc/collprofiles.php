@@ -55,7 +55,7 @@ $collid = (array_key_exists('collid',$_REQUEST) ? (int)$_REQUEST['collid'] : 0);
                     <div class="row justify-between">
                         <div class="col-12 col-sm-6">
                             <div class="q-ml-sm">
-                                <collection-metadata-block :collection-data="collectionData"></collection-metadata-block>
+                                <collection-metadata-block></collection-metadata-block>
                                 <template v-if="publishGBIF && datasetKey">
                                     <div class="q-mt-xs">
                                         <span class="text-body1 text-bold">GBIF Dataset page: </span>
@@ -191,7 +191,7 @@ $collid = (array_key_exists('collid',$_REQUEST) ? (int)$_REQUEST['collid'] : 0);
                                             </a>
                                         </div>
                                         <div class="q-mt-sm">
-                                            <collection-metadata-block :collection-data="collection"></collection-metadata-block>
+                                            <collection-metadata-block></collection-metadata-block>
                                         </div>
                                     </q-card-section>
                                 </q-card-section>
