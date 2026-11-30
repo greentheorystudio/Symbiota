@@ -70,11 +70,9 @@ const timeInputElement = {
                                 <span class="text-bold">Examples: </span>{{ definition.examples }}
                             </div>
                         </template>
-                        <template v-if="definition.source">
-                            <div>
-                                <a :href="definition.source" target="_blank" aria-label="External link: Go to source - Opens in separate tab" :tabindex="tabindex"><span class="text-bold">Go to source</span></a>
-                            </div>
-                        </template>
+                        <div>
+                            <a :href="getFieldDefinitionUri(definition)" target="_blank" aria-label="External link: Open full definition - Opens in separate tab" :tabindex="tabindex"><span class="text-bold">Open full definition</span></a>
+                        </div>
                     </div>
                 </q-card>
             </q-dialog>
@@ -82,6 +80,7 @@ const timeInputElement = {
     `,
     setup(props, context) {
         const { showNotification } = useCore();
+        const baseStore = useBaseStore();
 
         const displayDefinitionPopup = Vue.ref(false);
         const displayValue = Vue.computed(() => {
@@ -100,6 +99,10 @@ const timeInputElement = {
             }
             return returnStr;
         });
+
+        function getFieldDefinitionUri(definition) {
+            return baseStore.getFieldDefinitionUri(definition);
+        }
 
         function openDefinitionPopup() {
             displayDefinitionPopup.value = true;
@@ -125,6 +128,7 @@ const timeInputElement = {
         return {
             displayDefinitionPopup,
             displayValue,
+            getFieldDefinitionUri,
             openDefinitionPopup,
             processValueChange
         }
