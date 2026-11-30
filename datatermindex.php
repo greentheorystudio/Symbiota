@@ -362,13 +362,16 @@ if($domain && !in_array($domain, $availableDomains, true)){
                                 selectedCategory.value = initialCollId.toString();
                                 if(initialDomain.length > 0){
                                     selectedDomain.value = initialDomain;
-                                    setCollectionDomainData();
                                     if(initialTerm.length > 0){
                                         setTimeout(() => {
                                             scrollToTerm(initialTerm);
                                         }, 200);
                                     }
                                 }
+                                else{
+                                    selectedDomain.value = domainOptionsArr.value[0]['value'];
+                                }
+                                setCollectionDomainData();
                             }
                         });
                     }

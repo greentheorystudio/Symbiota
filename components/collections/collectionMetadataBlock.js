@@ -1,10 +1,4 @@
 const collectionMetadataBlock = {
-    props: {
-        collectionData: {
-            type: Object,
-            default: {}
-        }
-    },
     template: `
         <div class="column">
             <div v-if="collectionData['fulldescription']" v-html="collectionData['fulldescription']"></div>
@@ -80,8 +74,11 @@ const collectionMetadataBlock = {
             </div>
             <div>
                 <span class="text-body1 text-bold">Digital Metadata: </span>
-                <a :href="(clientRoot + '/emlhandler.php?collid=' + collectionData['collid'])" target="_blank" aria-label="View EML file - Opens in separate tab" tabindex="0">
+                <a class="text-blue-8" :href="(clientRoot + '/emlhandler.php?collid=' + collectionData['collid'])" target="_blank" aria-label="View EML file - Opens in separate tab" tabindex="0">
                     EML File
+                </a>
+                <a v-if="dataTermsExist" class="q-ml-sm text-blue-8" :href="(clientRoot + '/datatermindex.php?collid=' + collectionData['collid'])" target="_blank" aria-label="View data terms - Opens in separate tab" tabindex="0">
+                    Data Terms
                 </a>
             </div>
             <div v-if="collectionData['rights'] && rightsTerms.hasOwnProperty(collectionData['rights'])" class="column">
@@ -109,9 +106,17 @@ const collectionMetadataBlock = {
     setup() {
         const { hideWorking, showWorking } = useCore();
         const baseStore = useBaseStore();
+        const collectionStore = useCollectionStore();
         const searchStore = useSearchStore();
 
         const clientRoot = baseStore.getClientRoot;
+        const collectionData = Vue.computed(() => collectionStore.getCollectionData);
+        const dataTermsExist = Vue.computed(() => {
+            return (Object.keys(eventDataFields.value).length > 0 || Object.keys(locationDataFields.value).length > 0 || Object.keys(occurrenceDataFields.value).length > 0);
+        });
+        const eventDataFields = Vue.computed(() => collectionStore.getEventMofDataFields);
+        const locationDataFields = Vue.computed(() => collectionStore.getLocationMofDataFields);
+        const occurrenceDataFields = Vue.computed(() => collectionStore.getOccurrenceMofDataFields);
         const rightsTerms = baseStore.getRightsTerms;
 
         function processLiveDataDownload(collid){
@@ -153,6 +158,8 @@ const collectionMetadataBlock = {
 
         return {
             clientRoot,
+            collectionData,
+            dataTermsExist,
             rightsTerms,
             processLiveDataDownload
         }
