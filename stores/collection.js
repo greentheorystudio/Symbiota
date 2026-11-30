@@ -440,6 +440,11 @@ const useCollectionStore = Pinia.defineStore('collection', {
                             this.locationMofData = Object.assign({}, this.collectionData['configuredData']['locationMofExtension']);
                             if(Object.keys(this.collectionData['configuredData']['locationMofExtension']['dataFields']).length > 0){
                                 this.locationMofDataFields = this.collectionData['configuredData']['locationMofExtension']['dataFields'];
+                                Object.keys(this.locationMofDataFields).forEach(field => {
+                                    this.locationMofDataFields[field]['key'] = field;
+                                    this.locationMofDataFields[field]['collid'] = this.collectionId.toString();
+                                    this.locationMofDataFields[field]['domain'] = 'occurrence-location';
+                                });
                                 if(this.collectionData['configuredData']['locationMofExtension'].hasOwnProperty('dataLayout') && this.collectionData['configuredData']['locationMofExtension']['dataLayout']){
                                     this.locationMofDataFieldsLayoutData = this.collectionData['configuredData']['locationMofExtension']['dataLayout'].slice();
                                 }
@@ -452,6 +457,11 @@ const useCollectionStore = Pinia.defineStore('collection', {
                             this.eventMofData = Object.assign({}, this.collectionData['configuredData']['eventMofExtension']);
                             if(Object.keys(this.collectionData['configuredData']['eventMofExtension']['dataFields']).length > 0){
                                 this.eventMofDataFields = this.collectionData['configuredData']['eventMofExtension']['dataFields'];
+                                Object.keys(this.eventMofDataFields).forEach(field => {
+                                    this.eventMofDataFields[field]['key'] = field;
+                                    this.eventMofDataFields[field]['collid'] = this.collectionId.toString();
+                                    this.eventMofDataFields[field]['domain'] = 'occurrence-collecting-event';
+                                });
                                 if(this.collectionData['configuredData']['eventMofExtension'].hasOwnProperty('dataLayout') && this.collectionData['configuredData']['eventMofExtension']['dataLayout']){
                                     this.eventMofDataFieldsLayoutData = this.collectionData['configuredData']['eventMofExtension']['dataLayout'].slice();
                                 }
@@ -464,6 +474,11 @@ const useCollectionStore = Pinia.defineStore('collection', {
                             this.occurrenceMofData = Object.assign({}, this.collectionData['configuredData']['occurrenceMofExtension']);
                             if(Object.keys(this.collectionData['configuredData']['occurrenceMofExtension']['dataFields']).length > 0){
                                 this.occurrenceMofDataFields = this.collectionData['configuredData']['occurrenceMofExtension']['dataFields'];
+                                Object.keys(this.occurrenceMofDataFields).forEach(field => {
+                                    this.occurrenceMofDataFields[field]['key'] = field;
+                                    this.occurrenceMofDataFields[field]['collid'] = this.collectionId.toString();
+                                    this.occurrenceMofDataFields[field]['domain'] = 'occurrence';
+                                });
                                 if(this.collectionData['configuredData']['occurrenceMofExtension'].hasOwnProperty('dataLayout') && this.collectionData['configuredData']['occurrenceMofExtension']['dataLayout']){
                                     this.occurrenceMofDataFieldsLayoutData = this.collectionData['configuredData']['occurrenceMofExtension']['dataLayout'].slice();
                                 }
