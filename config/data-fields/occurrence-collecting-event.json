@@ -3,25 +3,29 @@
         "domain": "occurrence-collecting-event",
         "header": "eventID",
         "dataType": "number",
-        "length": 11
+        "length": 11,
+        "key": "eventid"
     },
     "collid": {
         "domain": "occurrence-collecting-event",
         "header": "collid",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "collid"
     },
     "locationid": {
         "domain": "occurrence-collecting-event",
         "header": "locationID",
         "dataType": "number",
-        "length": 11
+        "length": 11,
+        "key": "locationid"
     },
     "eventtype": {
         "domain": "occurrence-collecting-event",
         "header": "eventType",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "eventtype"
     },
     "fieldnotes": {
         "domain": "occurrence-collecting-event",
@@ -32,7 +36,8 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:fieldNotes",
         "definition": "One of a) an indicator of the existence of, b) a reference to (publication, URI), or c) the text of notes taken in the field about the dwc:Event.",
         "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "Notes available in the Grinnell-Miller Library."
+        "examples": "Notes available in the Grinnell-Miller Library.",
+        "key": "fieldnotes"
     },
     "fieldnumber": {
         "domain": "occurrence-collecting-event",
@@ -43,7 +48,8 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:fieldNumber",
         "definition": "An identifier given to the dwc:Event in the field. Often serves as a link between field notes and the dwc:Event.",
         "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "RV Sol 87-03-08"
+        "examples": "RV Sol 87-03-08",
+        "key": "fieldnumber"
     },
     "recordedby": {
         "domain": "occurrence-collecting-event",
@@ -54,7 +60,8 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:recordedBy",
         "definition": "A list (concatenated and separated) of names of people, groups, or organizations responsible for recording the original dwc:Occurrence. The primary collector or observer, especially one who applies a personal identifier (dwc:recordNumber), should be listed first.",
         "comments": "Recommended best practice is to separate the values in a list with space vertical bar space ( | ). This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "José E. Crespo | Oliver P. Pearson | Anita K. Pearson"
+        "examples": "José E. Crespo | Oliver P. Pearson | Anita K. Pearson",
+        "key": "recordedby"
     },
     "recordnumber": {
         "domain": "occurrence-collecting-event",
@@ -65,14 +72,16 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:recordNumber",
         "definition": "An identifier given to the dwc:Occurrence at the time it was recorded. Often serves as a link between field notes and a dwc:Occurrence record, such as a specimen collector's number.",
         "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "OPP 7101"
+        "examples": "OPP 7101",
+        "key": "recordnumber"
     },
     "associatedcollectors": {
         "domain": "occurrence-collecting-event",
         "header": "associatedCollectors",
         "label": "Associated Collectors",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "associatedcollectors"
     },
     "eventdate": {
         "domain": "occurrence-collecting-event",
@@ -83,7 +92,8 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:eventDate",
         "definition": "The date-time or interval during which a dwc:Event occurred. For occurrences, this is the date-time when the dwc:Event was recorded. Not suitable for a time in a geological context.",
         "comments": "Recommended best practice is to use a date that conforms to ISO 8601-1:2019.",
-        "examples": "1809-02-12 (some time during 12 February 1809) | 1906-06 (some time in June 1906) | 1971 (some time in the year 1971)"
+        "examples": "1809-02-12 (some time during 12 February 1809) | 1906-06 (some time in June 1906) | 1971 (some time in the year 1971)",
+        "key": "eventdate"
     },
     "eventtime": {
         "domain": "occurrence-collecting-event",
@@ -93,7 +103,8 @@
         "length": 0,
         "source": "https://dwc.tdwg.org/terms/#dwc:eventTime",
         "definition": "The time or interval during which a dwc:Event occurred.",
-        "comments": "Recommended best practice is to use a time of day that conforms to ISO 8601-1:2019."
+        "comments": "Recommended best practice is to use a time of day that conforms to ISO 8601-1:2019.",
+        "key": "eventtime"
     },
     "year": {
         "domain": "occurrence-collecting-event",
@@ -103,7 +114,8 @@
         "length": 10,
         "source": "https://dwc.tdwg.org/terms/#dwc:year",
         "definition": "The four-digit year in which the dwc:Event occurred, according to the Common Era Calendar.",
-        "examples": "1160 | 2008"
+        "examples": "1160 | 2008",
+        "key": "year"
     },
     "month": {
         "domain": "occurrence-collecting-event",
@@ -113,7 +125,8 @@
         "length": 10,
         "source": "https://dwc.tdwg.org/terms/#dwc:month",
         "definition": "The integer month in which the dwc:Event occurred.",
-        "examples": "1 (January) | 10 (October)"
+        "examples": "1 (January) | 10 (October)",
+        "key": "month"
     },
     "day": {
         "domain": "occurrence-collecting-event",
@@ -123,7 +136,8 @@
         "length": 10,
         "source": "https://dwc.tdwg.org/terms/#dwc:day",
         "definition": "The integer day of the month on which the dwc:Event occurred.",
-        "examples": "9 | 28"
+        "examples": "9 | 28",
+        "key": "day"
     },
     "startdayofyear": {
         "domain": "occurrence-collecting-event",
@@ -133,7 +147,8 @@
         "length": 10,
         "source": "https://dwc.tdwg.org/terms/#dwc:startDayOfYear",
         "definition": "The earliest integer day of the year on which the dwc:Event occurred (1 for January 1, 365 for December 31, except in a leap year, in which case it is 366).",
-        "examples": "1 (1 January) | 366 (31 December) | 365 (30 December in a leap year, 31 December in a non-leap year)"
+        "examples": "1 (1 January) | 366 (31 December) | 365 (30 December in a leap year, 31 December in a non-leap year)",
+        "key": "startdayofyear"
     },
     "enddayofyear": {
         "domain": "occurrence-collecting-event",
@@ -143,7 +158,8 @@
         "length": 10,
         "source": "https://dwc.tdwg.org/terms/#dwc:endDayOfYear",
         "definition": "The latest integer day of the year on which the dwc:Event occurred (1 for January 1, 365 for December 31, except in a leap year, in which case it is 366).",
-        "examples": "1 (1 January) | 32 (1 February) | 366 (31 December) | 365 (30 December in a leap year, 31 December in a non-leap year)"
+        "examples": "1 (1 January) | 32 (1 February) | 366 (31 December) | 365 (30 December in a leap year, 31 December in a non-leap year)",
+        "key": "enddayofyear"
     },
     "verbatimeventdate": {
         "domain": "occurrence-collecting-event",
@@ -153,7 +169,8 @@
         "length": 255,
         "source": "https://dwc.tdwg.org/terms/#dwc:verbatimEventDate",
         "definition": "The verbatim original representation of the date and time information for a dwc:Event.",
-        "examples": "spring 1910 | Marzo 2002 | 1999-03-XX | 17IV1934"
+        "examples": "spring 1910 | Marzo 2002 | 1999-03-XX | 17IV1934",
+        "key": "verbatimeventdate"
     },
     "habitat": {
         "domain": "occurrence-collecting-event",
@@ -164,21 +181,24 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:habitat",
         "definition": "A category or description of the habitat in which the dwc:Event occurred.",
         "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "oak savanna | pre-cordilleran steppe"
+        "examples": "oak savanna | pre-cordilleran steppe",
+        "key": "habitat"
     },
     "localitysecurity": {
         "domain": "occurrence-collecting-event",
         "header": "localitySecurity",
         "label": "Locality Security",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "localitysecurity"
     },
     "localitysecurityreason": {
         "domain": "occurrence-collecting-event",
         "header": "localitySecurityReason",
         "label": "Locality Security Reason",
         "dataType": "string",
-        "length": 100
+        "length": 100,
+        "key": "localitysecurityreason"
     },
     "decimallatitude": {
         "domain": "occurrence-collecting-event",
@@ -188,7 +208,8 @@
         "length": 0,
         "source": "https://dwc.tdwg.org/terms/#dwc:decimalLatitude",
         "definition": "The geographic latitude (in decimal degrees, using the spatial reference system given in dwc:geodeticDatum) of the geographic center of a dcterms:Location. Positive values are north of the Equator, negative values are south of it. Legal values lie between -90 and 90, inclusive.",
-        "examples": "-41.0983423"
+        "examples": "-41.0983423",
+        "key": "decimallatitude"
     },
     "decimallongitude": {
         "domain": "occurrence-collecting-event",
@@ -198,7 +219,8 @@
         "length": 0,
         "source": "https://dwc.tdwg.org/terms/#dwc:decimalLongitude",
         "definition": "The geographic longitude (in decimal degrees, using the spatial reference system given in dwc:geodeticDatum) of the geographic center of a dcterms:Location. Positive values are east of the Greenwich Meridian, negative values are west of it. Legal values lie between -180 and 180, inclusive.",
-        "examples": "-121.1761111"
+        "examples": "-121.1761111",
+        "key": "decimallongitude"
     },
     "geodeticdatum": {
         "domain": "occurrence-collecting-event",
@@ -209,7 +231,8 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:geodeticDatum",
         "definition": "The ellipsoid, geodetic datum, or spatial reference system (SRS) upon which the geographic coordinates given in dwc:decimalLatitude and dwc:decimalLongitude are based.",
         "comments": "Recommended best practice is to use the EPSG code of the SRS, if known. Otherwise use a controlled vocabulary for the name or code of the geodetic datum, if known. Otherwise use a controlled vocabulary for the name or code of the ellipsoid, if known. If none of these is known, use the value unknown. This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "EPSG:4326 | WGS84 | NAD27 | Campo Inchauspe | European 1950 | Clarke 1866"
+        "examples": "EPSG:4326 | WGS84 | NAD27 | Campo Inchauspe | European 1950 | Clarke 1866",
+        "key": "geodeticdatum"
     },
     "coordinateuncertaintyinmeters": {
         "domain": "occurrence-collecting-event",
@@ -219,7 +242,8 @@
         "length": 10,
         "source": "https://dwc.tdwg.org/terms/#dwc:coordinateUncertaintyInMeters",
         "definition": "The horizontal distance (in meters) from the given dwc:decimalLatitude and dwc:decimalLongitude describing the smallest circle containing the whole of the dcterms:Location. Leave the value empty if the uncertainty is unknown, cannot be estimated, or is not applicable (because there are no coordinates). Zero is not a valid value for this term.",
-        "examples": "30 (reasonable lower limit on or after 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 100 (reasonable lower limit before 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 71 (uncertainty for a UTM coordinate having 100 meter precision and a known spatial reference system)"
+        "examples": "30 (reasonable lower limit on or after 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 100 (reasonable lower limit before 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 71 (uncertainty for a UTM coordinate having 100 meter precision and a known spatial reference system)",
+        "key": "coordinateuncertaintyinmeters"
     },
     "footprintwkt": {
         "domain": "occurrence-collecting-event",
@@ -229,7 +253,8 @@
         "length": 0,
         "source": "https://dwc.tdwg.org/terms/#dwc:footprintWKT",
         "definition": "A Well-Known Text (WKT) representation of the shape (footprint, geometry) that defines the dcterms:Location. A dcterms:Location may have both a point-radius representation (see dwc:decimalLatitude) and a footprint representation, and they may differ from each other.",
-        "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value."
+        "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
+        "key": "footprintwkt"
     },
     "eventremarks": {
         "domain": "occurrence-collecting-event",
@@ -239,7 +264,8 @@
         "length": 0,
         "source": "https://dwc.tdwg.org/terms/#dwc:eventRemarks",
         "definition": "Comments or notes about the dwc:Event.",
-        "examples": "After the recent rains the river is nearly at flood stage."
+        "examples": "After the recent rains the river is nearly at flood stage.",
+        "key": "eventremarks"
     },
     "georeferencedby": {
         "domain": "occurrence-collecting-event",
@@ -250,7 +276,8 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:georeferencedBy",
         "definition": "A list (concatenated and separated) of names of people, groups, or organizations who determined the georeference (spatial representation) for the dcterms:Location.",
         "comments": "Recommended best practice is to separate the values in a list with space vertical bar space ( | ). This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "Brad Millen (ROM) | Kristina Yamamoto | Janet Fang"
+        "examples": "Brad Millen (ROM) | Kristina Yamamoto | Janet Fang",
+        "key": "georeferencedby"
     },
     "georeferenceprotocol": {
         "domain": "occurrence-collecting-event",
@@ -261,7 +288,8 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:georeferenceProtocol",
         "definition": "A description or reference to the methods used to determine the spatial footprint, coordinates, and uncertainties.",
         "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "Georeferencing Quick Reference Guide (Zermoglio et al. 2020, https://doi.org/10.35035/e09p-h128)"
+        "examples": "Georeferencing Quick Reference Guide (Zermoglio et al. 2020, https://doi.org/10.35035/e09p-h128)",
+        "key": "georeferenceprotocol"
     },
     "georeferencesources": {
         "domain": "occurrence-collecting-event",
@@ -272,14 +300,16 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:georeferenceSources",
         "definition": "A list (concatenated and separated) of maps, gazetteers, or other resources used to georeference the dcterms:Location, described specifically enough to allow anyone in the future to use the same resources.",
         "comments": "Recommended best practice is to separate the values in a list with space vertical bar space ( | ). This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "https://www.geonames.org/ | USGS 1:24000 Florence Montana Quad 1967 | Terrametrics 2008 on Google Earth | GeoLocate"
+        "examples": "https://www.geonames.org/ | USGS 1:24000 Florence Montana Quad 1967 | Terrametrics 2008 on Google Earth | GeoLocate",
+        "key": "georeferencesources"
     },
     "georeferenceverificationstatus": {
         "domain": "occurrence-collecting-event",
         "header": "georeferenceVerificationStatus",
         "label": "Georeference Verification Status",
         "dataType": "string",
-        "length": 32
+        "length": 32,
+        "key": "georeferenceverificationstatus"
     },
     "georeferenceremarks": {
         "domain": "occurrence-collecting-event",
@@ -289,7 +319,8 @@
         "length": 500,
         "source": "https://dwc.tdwg.org/terms/#dwc:georeferenceRemarks",
         "definition": "Notes or comments about the spatial description determination, explaining assumptions made in addition or opposition to the those formalized in the method referred to in dwc:georeferenceProtocol.",
-        "examples": "Assumed distance by road (Hwy. 101)"
+        "examples": "Assumed distance by road (Hwy. 101)",
+        "key": "georeferenceremarks"
     },
     "minimumdepthinmeters": {
         "domain": "occurrence-collecting-event",
@@ -299,7 +330,8 @@
         "length": 0,
         "source": "https://dwc.tdwg.org/terms/#dwc:minimumDepthInMeters",
         "definition": "The lesser depth of a range of depth below the local surface, in meters.",
-        "examples": "0 | 100"
+        "examples": "0 | 100",
+        "key": "minimumdepthinmeters"
     },
     "maximumdepthinmeters": {
         "domain": "occurrence-collecting-event",
@@ -309,7 +341,8 @@
         "length": 0,
         "source": "https://dwc.tdwg.org/terms/#dwc:maximumDepthInMeters",
         "definition": "The greater depth of a range of depth below the local surface, in meters.",
-        "examples": "200"
+        "examples": "200",
+        "key": "maximumdepthinmeters"
     },
     "verbatimdepth": {
         "domain": "occurrence-collecting-event",
@@ -319,7 +352,8 @@
         "length": 50,
         "source": "https://dwc.tdwg.org/terms/#dwc:verbatimDepth",
         "definition": "The original description of the depth below the local surface.",
-        "examples": "100-200 m"
+        "examples": "100-200 m",
+        "key": "verbatimdepth"
     },
     "samplingprotocol": {
         "domain": "occurrence-collecting-event",
@@ -330,7 +364,8 @@
         "source": "https://dwc.tdwg.org/terms/#dwc:samplingProtocol",
         "definition": "The names of, references to, or descriptions of the methods or protocols used during a dwc:Event.",
         "comments": "Recommended best practice is describe a dwc:Event with no more than one sampling protocol. In the case of a summary Event with multiple protocols, in which a specific protocol can not be attributed to specific dwc:Occurrences, the recommended best practice is to separate the values in a list with space vertical bar space ( | ). This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
-        "examples": "UV light trap | mist net | bottom trawl | ad hoc observation | point count | Penguins from space: faecal stains reveal the location of emperor penguin colonies, https://doi.org/10.1111/j.1466-8238.2009.00467.x"
+        "examples": "UV light trap | mist net | bottom trawl | ad hoc observation | point count | Penguins from space: faecal stains reveal the location of emperor penguin colonies, https://doi.org/10.1111/j.1466-8238.2009.00467.x",
+        "key": "samplingprotocol"
     },
     "samplingeffort": {
         "domain": "occurrence-collecting-event",
@@ -340,32 +375,37 @@
         "length": 200,
         "source": "https://dwc.tdwg.org/terms/#dwc:samplingEffort",
         "definition": "The amount of effort expended during a dwc:Event.",
-        "examples": "40 trap-nights | 10 observer-hours | 10 km by foot | 30 km by car"
+        "examples": "40 trap-nights | 10 observer-hours | 10 km by foot | 30 km by car",
+        "key": "samplingeffort"
     },
     "repcount": {
         "domain": "occurrence-collecting-event",
         "header": "repCount",
         "label": "Rep Count",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "repcount"
     },
     "labelproject": {
         "domain": "occurrence-collecting-event",
         "header": "labelProject",
         "label": "Label Project",
         "dataType": "string",
-        "length": 250
+        "length": 250,
+        "key": "labelproject"
     },
     "guid": {
         "domain": "occurrence-collecting-event",
         "header": "guid",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "guid"
     },
     "initialtimestamp": {
         "domain": "occurrence-collecting-event",
         "header": "initialTimestamp",
         "dataType": "timestamp",
-        "length": 0
+        "length": 0,
+        "key": "initialtimestamp"
     }
 }

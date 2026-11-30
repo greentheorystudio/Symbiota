@@ -3,54 +3,62 @@
         "domain": "media",
         "header": "mediaid",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "mediaid"
     },
     "tid": {
         "domain": "media",
         "header": "tid",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "tid"
     },
     "occid": {
         "domain": "media",
         "header": "occid",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "occid"
     },
     "accessuri": {
         "domain": "media",
         "header": "accessURI",
         "label": "URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "accessuri"
     },
     "thumbnailaccessuri": {
         "domain": "media",
         "header": "thumbnailAccessURI",
         "label": "Thumbnail URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "thumbnailaccessuri"
     },
     "originalaccessuri": {
         "domain": "media",
         "header": "originalAccessURI",
         "label": "Original URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "originalaccessuri"
     },
     "sourceurl": {
         "domain": "media",
         "header": "sourceURL",
         "label": "Source URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "sourceurl"
     },
     "descriptivetranscripturi": {
         "domain": "media",
         "header": "descriptiveTranscriptURI",
         "label": "Descriptive Transcript URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "descriptivetranscripturi"
     },
     "title": {
         "domain": "media",
@@ -59,7 +67,8 @@
         "dataType": "string",
         "length": 255,
         "source": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/#title",
-        "definition": "A name given to the resource."
+        "definition": "A name given to the resource.",
+        "key": "title"
     },
     "creator": {
         "domain": "media",
@@ -69,19 +78,22 @@
         "length": 45,
         "source": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/#creator",
         "definition": "An entity responsible for making the resource.",
-        "comments": "Recommended practice is to identify the creator with a URI. If this is not possible or feasible, a literal value that identifies the creator may be provided."
+        "comments": "Recommended practice is to identify the creator with a URI. If this is not possible or feasible, a literal value that identifies the creator may be provided.",
+        "key": "creator"
     },
     "type": {
         "domain": "media",
         "header": "type",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "type"
     },
     "format": {
         "domain": "media",
         "header": "format",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "format"
     },
     "caption": {
         "domain": "media",
@@ -91,14 +103,16 @@
         "length": 750,
         "source": "https://ac.tdwg.org/termlist/#ac_caption",
         "definition": "As alternative or in addition to description, a caption is free-form text to be displayed together with (rather than instead of) a resource that is suitable for captions (especially images).",
-        "comments": "If both description and caption are present in the metadata, a description is typically displayed instead of the resource, a caption together with the resource. Thus, in HTML it would be appropriate to use ac:caption values in figcaption elements. Often only one of description or caption is present; choose the term most appropriate for your metadata."
+        "comments": "If both description and caption are present in the metadata, a description is typically displayed instead of the resource, a caption together with the resource. Thus, in HTML it would be appropriate to use ac:caption values in figcaption elements. Often only one of description or caption is present; choose the term most appropriate for your metadata.",
+        "key": "caption"
     },
     "alttext": {
         "domain": "media",
         "header": "altText",
         "label": "Alt-Text",
         "dataType": "string",
-        "length": 355
+        "length": 355,
+        "key": "alttext"
     },
     "owner": {
         "domain": "media",
@@ -108,28 +122,32 @@
         "length": 250,
         "source": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/#rightsHolder",
         "definition": "A person or organization owning or managing rights over the resource.",
-        "comments": "Recommended practice is to refer to the rights holder with a URI. If this is not possible or feasible, a literal value that identifies the rights holder may be provided."
+        "comments": "Recommended practice is to refer to the rights holder with a URI. If this is not possible or feasible, a literal value that identifies the rights holder may be provided.",
+        "key": "owner"
     },
     "furtherinformationurl": {
         "domain": "media",
         "header": "furtherInformationURL",
         "label": "Further Information URL",
         "dataType": "string",
-        "length": 2048
+        "length": 2048,
+        "key": "furtherinformationurl"
     },
     "language": {
         "domain": "media",
         "header": "language",
         "label": "Language",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "language"
     },
     "usageterms": {
         "domain": "media",
         "header": "usageTerms",
         "label": "Usage Terms",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "usageterms"
     },
     "rights": {
         "domain": "media",
@@ -139,35 +157,40 @@
         "length": 255,
         "source": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/#rights",
         "definition": "Information about rights held in and over the resource.",
-        "comments": "Typically, rights information includes a statement about various property rights associated with the resource, including intellectual property rights. Recommended practice is to refer to a rights statement with a URI. If this is not possible or feasible, a literal value (name, label, or short text) may be provided."
+        "comments": "Typically, rights information includes a statement about various property rights associated with the resource, including intellectual property rights. Recommended practice is to refer to a rights statement with a URI. If this is not possible or feasible, a literal value (name, label, or short text) may be provided.",
+        "key": "rights"
     },
     "bibliographiccitation": {
         "domain": "media",
         "header": "bibliographicCitation",
         "label": "Bibliographic Citation",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "bibliographiccitation"
     },
     "publisher": {
         "domain": "media",
         "header": "publisher",
         "label": "Publisher",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "publisher"
     },
     "contributor": {
         "domain": "media",
         "header": "contributor",
         "label": "Contributor",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "contributor"
     },
     "locationcreated": {
         "domain": "media",
         "header": "locationCreated",
         "label": "Location Created",
         "dataType": "string",
-        "length": 1000
+        "length": 1000,
+        "key": "locationcreated"
     },
     "notes": {
         "domain": "media",
@@ -177,14 +200,16 @@
         "length": 350,
         "source": "https://ac.tdwg.org/termlist/#ac_comments",
         "definition": "Any comment provided on the media resource, as free-form text.",
-        "comments": "Comments may refer to the resource itself (e.g., asserting a taxon name or location of a biological subject in an image), or to the relation between resource and associated metadata (e.g., asserting that the taxon name given in the metadata is wrong, without asserting a positive identification). There is a separate item for Reviewer Comments, which is defined more as an expert-level review. Implementers or communities of practice might establish conventions about the meaning of the absence of a commenter, but this specification is silent on that matter."
+        "comments": "Comments may refer to the resource itself (e.g., asserting a taxon name or location of a biological subject in an image), or to the relation between resource and associated metadata (e.g., asserting that the taxon name given in the metadata is wrong, without asserting a positive identification). There is a separate item for Reviewer Comments, which is defined more as an expert-level review. Implementers or communities of practice might establish conventions about the meaning of the absence of a commenter, but this specification is silent on that matter.",
+        "key": "notes"
     },
     "anatomy": {
         "domain": "media",
         "header": "anatomy",
         "label": "Anatomy",
         "dataType": "string",
-        "length": 100
+        "length": 100,
+        "key": "anatomy"
     },
     "description": {
         "domain": "media",
@@ -194,37 +219,43 @@
         "length": 1000,
         "source": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/#description",
         "definition": "An account of the resource.",
-        "comments": "Description may include but is not limited to: an abstract, a table of contents, a graphical representation, or a free-text account of the resource."
+        "comments": "Description may include but is not limited to: an abstract, a table of contents, a graphical representation, or a free-text account of the resource.",
+        "key": "description"
     },
     "username": {
         "domain": "media",
         "header": "username",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "username"
     },
     "sourceidentifier": {
         "domain": "media",
         "header": "sourceIdentifier",
         "dataType": "string",
-        "length": 150
+        "length": 150,
+        "key": "sourceidentifier"
     },
     "sortsequence": {
         "domain": "media",
         "header": "sortSequence",
         "label": "Sort Sequence",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "sortsequence"
     },
     "guid": {
         "domain": "media",
         "header": "guid",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "guid"
     },
     "initialtimestamp": {
         "domain": "media",
         "header": "initialTimestamp",
         "dataType": "timestamp",
-        "length": 0
+        "length": 0,
+        "key": "initialtimestamp"
     }
 }

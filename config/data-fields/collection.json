@@ -2,12 +2,14 @@
     "collid": {
         "domain": "collection",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "collid"
     },
     "ccpk": {
         "domain": "collection",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "ccpk"
     },
     "institutioncode": {
         "domain": "collection",
@@ -15,7 +17,8 @@
         "length": 45,
         "source": "https://dwc.tdwg.org/terms/#dwc:institutionCode",
         "definition": "The name (or acronym) in use by the institution having custody of the object(s) or information referred to in the record.",
-        "examples": "MVZ | FMNH | CLO | UCMP"
+        "examples": "MVZ | FMNH | CLO | UCMP",
+        "key": "institutioncode"
     },
     "collectioncode": {
         "domain": "collection",
@@ -23,111 +26,132 @@
         "length": 45,
         "source": "https://dwc.tdwg.org/terms/#dwc:collectionCode",
         "definition": "The name, acronym, coden, or initialism identifying the collection or data set from which the record was derived.",
-        "examples": "Mammals | Hildebrandt | EBIRD | VP"
+        "examples": "Mammals | Hildebrandt | EBIRD | VP",
+        "key": "collectioncode"
     },
     "collectionname": {
         "domain": "collection",
         "dataType": "string",
-        "length": 150
+        "length": 150,
+        "key": "collectionname"
     },
     "collectionid": {
         "domain": "collection",
         "dataType": "string",
-        "length": 100
+        "length": 100,
+        "key": "collectionid"
     },
     "datasetid": {
         "domain": "collection",
         "dataType": "string",
-        "length": 250
+        "length": 250,
+        "key": "datasetid"
     },
     "datasetname": {
         "domain": "collection",
         "dataType": "string",
-        "length": 100
+        "length": 100,
+        "key": "datasetname"
     },
     "iid": {
         "domain": "collection",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "iid"
     },
     "fulldescription": {
         "domain": "collection",
         "dataType": "string",
-        "length": 2000
+        "length": 2000,
+        "key": "fulldescription"
     },
     "homepage": {
         "domain": "collection",
         "dataType": "string",
-        "length": 250
+        "length": 250,
+        "key": "homepage"
     },
     "individualurl": {
         "domain": "collection",
         "dataType": "string",
-        "length": 500
+        "length": 500,
+        "key": "individualurl"
     },
     "contact": {
         "domain": "collection",
         "dataType": "string",
-        "length": 250
+        "length": 250,
+        "key": "contact"
     },
     "email": {
         "domain": "collection",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "email"
     },
     "latitudedecimal": {
         "domain": "collection",
         "dataType": "number",
-        "length": 8
+        "length": 8,
+        "key": "latitudedecimal"
     },
     "longitudedecimal": {
         "domain": "collection",
         "dataType": "number",
-        "length": 9
+        "length": 9,
+        "key": "longitudedecimal"
     },
     "icon": {
         "domain": "collection",
         "dataType": "string",
         "length": 250,
-        "comments": "Upload an icon image file or enter the URL of an image icon that represents the collection."
+        "comments": "Upload an icon image file or enter the URL of an image icon that represents the collection.",
+        "key": "icon"
     },
     "colltype": {
         "domain": "collection",
         "dataType": "string",
         "length": 45,
-        "comments": "The primary basis or record for data records within the collection."
+        "comments": "The primary basis or record for data records within the collection.",
+        "key": "colltype"
     },
     "managementtype": {
         "domain": "collection",
         "dataType": "string",
         "length": 45,
-        "comments": "Set to Live Data if the primary management of the data is occurring within this collection, in this portal. Set to Snapshot is the data is a snapshot dataset of data being managed outside of this collection in this portal."
+        "comments": "Set to Live Data if the primary management of the data is occurring within this collection, in this portal. Set to Snapshot is the data is a snapshot dataset of data being managed outside of this collection in this portal.",
+        "key": "managementtype"
     },
     "datarecordingmethod": {
         "domain": "collection",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "datarecordingmethod"
     },
     "defaultrepcount": {
         "domain": "collection",
         "dataType": "number",
-        "length": 11
+        "length": 11,
+        "key": "defaultrepcount"
     },
     "collectionguid": {
         "domain": "collection",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "collectionguid"
     },
     "securitykey": {
         "domain": "collection",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "securitykey"
     },
     "guidtarget": {
         "domain": "collection",
         "dataType": "string",
         "length": 45,
-        "comments": "Live Data collections usually use the internally Generated GUID source, while Snapshot collections usually use Occurrence ID source."
+        "comments": "Live Data collections usually use the internally Generated GUID source, while Snapshot collections usually use Occurrence ID source.",
+        "key": "guidtarget"
     },
     "rightsholder": {
         "domain": "collection",
@@ -135,7 +159,8 @@
         "length": 250,
         "source": "https://dwc.tdwg.org/terms/#dcterms:rightsHolder",
         "definition": "A person or organization owning or managing rights over the resource.",
-        "examples": "The Regents of the University of California"
+        "examples": "The Regents of the University of California",
+        "key": "rightsholder"
     },
     "rights": {
         "domain": "collection",
@@ -143,38 +168,45 @@
         "length": 250,
         "source": "https://dwc.tdwg.org/terms/#dcterms:license",
         "definition": "A legal document giving official permission to do something with the resource.",
-        "examples": "http://creativecommons.org/publicdomain/zero/1.0/legalcode"
+        "examples": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "key": "rights"
     },
     "usageterm": {
         "domain": "collection",
         "dataType": "string",
-        "length": 250
+        "length": 250,
+        "key": "usageterm"
     },
     "publishtogbif": {
         "domain": "collection",
         "dataType": "number",
         "length": 11,
-        "comments": "Activates the GBIF publishing tools within the Darwin Core Archive Publishing module."
+        "comments": "Activates the GBIF publishing tools within the Darwin Core Archive Publishing module.",
+        "key": "publishtogbif"
     },
     "aggkeysstr": {
         "domain": "collection",
         "dataType": "string",
-        "length": 1000
+        "length": 1000,
+        "key": "aggkeysstr"
     },
     "dwcaurl": {
         "domain": "collection",
         "dataType": "string",
-        "length": 250
+        "length": 250,
+        "key": "dwcaurl"
     },
     "dwcapublishtimestamp": {
         "domain": "collection",
         "dataType": "timestamp",
-        "length": 0
+        "length": 0,
+        "key": "dwcapublishtimestamp"
     },
     "bibliographiccitation": {
         "domain": "collection",
         "dataType": "string",
-        "length": 1000
+        "length": 1000,
+        "key": "bibliographiccitation"
     },
     "accessrights": {
         "domain": "collection",
@@ -182,21 +214,25 @@
         "length": 1000,
         "source": "https://dwc.tdwg.org/terms/#dcterms:accessRights",
         "comments": "Information about who can access the resource or an indication of its security status.",
-        "examples": "not-for-profit use only | https://www.fieldmuseum.org/field-museum-natural-history-conditions-and-suggested-norms-use-collections-data-and-images"
+        "examples": "not-for-profit use only | https://www.fieldmuseum.org/field-museum-natural-history-conditions-and-suggested-norms-use-collections-data-and-images",
+        "key": "accessrights"
     },
     "configjson": {
         "domain": "collection",
         "dataType": "json",
-        "length": 0
+        "length": 0,
+        "key": "configjson"
     },
     "ispublic": {
         "domain": "collection",
         "dataType": "number",
-        "length": 6
+        "length": 6,
+        "key": "ispublic"
     },
     "initialtimestamp": {
         "domain": "collection",
         "dataType": "timestamp",
-        "length": 0
+        "length": 0,
+        "key": "initialtimestamp"
     }
 }

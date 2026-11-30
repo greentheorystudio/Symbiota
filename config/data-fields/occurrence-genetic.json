@@ -3,13 +3,15 @@
         "domain": "occurrence-genetic",
         "header": "idoccurgenetic",
         "dataType": "number",
-        "length": 11
+        "length": 11,
+        "key": "idoccurgenetic"
     },
     "occid": {
         "domain": "occurrence-genetic",
         "header": "occid",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "occid"
     },
     "sourceidentifier": {
         "domain": "occurrence-genetic",
@@ -17,7 +19,8 @@
         "label": "Source Identifier",
         "dataType": "string",
         "length": 150,
-        "comments": "GenBank accession # or BOLD record #."
+        "comments": "GenBank accession # or BOLD record #.",
+        "key": "sourceidentifier"
     },
     "sourcename": {
         "domain": "occurrence-genetic",
@@ -25,7 +28,8 @@
         "label": "Source Name",
         "dataType": "string",
         "length": 150,
-        "comments": "Public database (e.g., GenBank, Barcode of Life Data Systems) containing the genetic record."
+        "comments": "Public database (e.g., GenBank, Barcode of Life Data Systems) containing the genetic record.",
+        "key": "sourcename"
     },
     "description": {
         "domain": "occurrence-genetic",
@@ -33,7 +37,8 @@
         "label": "Description",
         "dataType": "string",
         "length": 500,
-        "comments": "Title of GenBank or Bold record; same as 'Identifier' for BOLD records, which don't have titles."
+        "comments": "Title of GenBank or Bold record; same as 'Identifier' for BOLD records, which don't have titles.",
+        "key": "description"
     },
     "targetgene": {
         "domain": "occurrence-genetic",
@@ -44,7 +49,8 @@
         "source": "https://rs.gbif.org/extension/gbif/1.0/dna_derived_data_2024-07-11.xml#target_gene",
         "definition": "Targeted gene or locus name for marker gene studies",
         "comments": "Physcial location of a gene (e.g., COI, 16S).",
-        "examples": "16S rRNA, 18S rRNA, nif, amoA, rpo"
+        "examples": "16S rRNA, 18S rRNA, nif, amoA, rpo",
+        "key": "targetgene"
     },
     "targetsubfragment": {
         "domain": "occurrence-genetic",
@@ -55,7 +61,8 @@
         "source": "https://rs.gbif.org/extension/gbif/1.0/dna_derived_data_2024-07-11.xml#target_subfragment",
         "definition": "Name of subfragment of a gene or locus. Important to e.g. identify special regions on marker genes like V6 on 16S rRNA",
         "comments": "Special region (e.g., V6 on 16S rRNA).",
-        "examples": "V6, V9, ITS"
+        "examples": "V6, V9, ITS",
+        "key": "targetsubfragment"
     },
     "dnasequence": {
         "domain": "occurrence-genetic",
@@ -65,7 +72,8 @@
         "length": 0,
         "source": "https://rs.gbif.org/extension/gbif/1.0/dna_derived_data_2024-07-11.xml#DNA_sequence",
         "definition": "The DNA sequence",
-        "examples": "TCTATCCTCAATTATAGGTCATAATTCACCATCAGTAGATTTAGG..."
+        "examples": "TCTATCCTCAATTATAGGTCATAATTCACCATCAGTAGATTTAGG...",
+        "key": "dnasequence"
     },
     "url": {
         "domain": "occurrence-genetic",
@@ -75,7 +83,8 @@
         "length": 0,
         "source": "https://rs.gbif.org/extension/gbif/1.0/dna_derived_data_2024-07-11.xml#url",
         "comments": "URL of the genetic record.",
-        "examples": "https://www.ncbi.nlm.nih.gov/genbank/samplerecord/"
+        "examples": "https://www.ncbi.nlm.nih.gov/genbank/samplerecord/",
+        "key": "url"
     },
     "notes": {
         "domain": "occurrence-genetic",
@@ -83,7 +92,8 @@
         "label": "Notes",
         "dataType": "string",
         "length": 1000,
-        "comments": "Catch-all notes field."
+        "comments": "Catch-all notes field.",
+        "key": "notes"
     },
     "authors": {
         "domain": "occurrence-genetic",
@@ -91,7 +101,8 @@
         "label": "Authors",
         "dataType": "string",
         "length": 500,
-        "comments": "Names of the authors of the genetic record."
+        "comments": "Names of the authors of the genetic record.",
+        "key": "authors"
     },
     "authorinstitution": {
         "domain": "occurrence-genetic",
@@ -99,7 +110,8 @@
         "label": "Author Institution",
         "dataType": "string",
         "length": 500,
-        "comments": "Home institution of author(s); in the first 'journal' field of a GenBank record."
+        "comments": "Home institution of author(s); in the first 'journal' field of a GenBank record.",
+        "key": "authorinstitution"
     },
     "reference": {
         "domain": "occurrence-genetic",
@@ -107,18 +119,21 @@
         "label": "Reference",
         "dataType": "string",
         "length": 750,
-        "comments": "Peer-reviewed publication associated with the genetic record; often in the second 'journal' field of a GenBank record; use DOI when available."
+        "comments": "Peer-reviewed publication associated with the genetic record; often in the second 'journal' field of a GenBank record; use DOI when available.",
+        "key": "reference"
     },
     "guid": {
         "domain": "occurrence-genetic",
         "header": "guid",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "guid"
     },
     "initialtimestamp": {
         "domain": "occurrence-genetic",
         "header": "initialTimestamp",
         "dataType": "timestamp",
-        "length": 0
+        "length": 0,
+        "key": "initialtimestamp"
     }
 }

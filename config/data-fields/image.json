@@ -3,34 +3,39 @@
         "domain": "image",
         "header": "imgid",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "imgid"
     },
     "tid": {
         "domain": "image",
         "header": "tid",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "tid"
     },
     "url": {
         "domain": "image",
         "header": "url",
         "label": "URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "url"
     },
     "thumbnailurl": {
         "domain": "image",
         "header": "thumbnailURL",
         "label": "Thumbnail URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "thumbnailurl"
     },
     "originalurl": {
         "domain": "image",
         "header": "originalURL",
         "label": "Original URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "originalurl"
     },
     "photographer": {
         "domain": "image",
@@ -40,13 +45,15 @@
         "length": 100,
         "source": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/#creator",
         "definition": "An entity responsible for making the resource.",
-        "comments": "Recommended practice is to identify the creator with a URI. If this is not possible or feasible, a literal value that identifies the creator may be provided."
+        "comments": "Recommended practice is to identify the creator with a URI. If this is not possible or feasible, a literal value that identifies the creator may be provided.",
+        "key": "photographer"
     },
     "format": {
         "domain": "image",
         "header": "format",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "format"
     },
     "caption": {
         "domain": "image",
@@ -56,14 +63,16 @@
         "length": 750,
         "source": "https://ac.tdwg.org/termlist/#ac_caption",
         "definition": "As alternative or in addition to description, a caption is free-form text to be displayed together with (rather than instead of) a resource that is suitable for captions (especially images).",
-        "comments": "If both description and caption are present in the metadata, a description is typically displayed instead of the resource, a caption together with the resource. Thus, in HTML it would be appropriate to use ac:caption values in figcaption elements. Often only one of description or caption is present; choose the term most appropriate for your metadata."
+        "comments": "If both description and caption are present in the metadata, a description is typically displayed instead of the resource, a caption together with the resource. Thus, in HTML it would be appropriate to use ac:caption values in figcaption elements. Often only one of description or caption is present; choose the term most appropriate for your metadata.",
+        "key": "caption"
     },
     "alttext": {
         "domain": "image",
         "header": "altText",
         "label": "Alt-Text",
         "dataType": "string",
-        "length": 355
+        "length": 355,
+        "key": "alttext"
     },
     "owner": {
         "domain": "image",
@@ -73,21 +82,24 @@
         "length": 250,
         "source": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/#rightsHolder",
         "definition": "A person or organization owning or managing rights over the resource.",
-        "comments": "Recommended practice is to refer to the rights holder with a URI. If this is not possible or feasible, a literal value that identifies the rights holder may be provided."
+        "comments": "Recommended practice is to refer to the rights holder with a URI. If this is not possible or feasible, a literal value that identifies the rights holder may be provided.",
+        "key": "owner"
     },
     "sourceurl": {
         "domain": "image",
         "header": "sourceURL",
         "label": "Source URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "sourceurl"
     },
     "referenceurl": {
         "domain": "image",
         "header": "referenceURL",
         "label": "Reference URL",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "referenceurl"
     },
     "copyright": {
         "domain": "image",
@@ -97,27 +109,31 @@
         "length": 255,
         "source": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/#rights",
         "definition": "Information about rights held in and over the resource.",
-        "comments": "Typically, rights information includes a statement about various property rights associated with the resource, including intellectual property rights. Recommended practice is to refer to a rights statement with a URI. If this is not possible or feasible, a literal value (name, label, or short text) may be provided."
+        "comments": "Typically, rights information includes a statement about various property rights associated with the resource, including intellectual property rights. Recommended practice is to refer to a rights statement with a URI. If this is not possible or feasible, a literal value (name, label, or short text) may be provided.",
+        "key": "copyright"
     },
     "rights": {
         "domain": "image",
         "header": "rights",
         "label": "Rights",
         "dataType": "string",
-        "length": 255
+        "length": 255,
+        "key": "rights"
     },
     "locality": {
         "domain": "image",
         "header": "locality",
         "label": "Locality",
         "dataType": "string",
-        "length": 250
+        "length": 250,
+        "key": "locality"
     },
     "occid": {
         "domain": "image",
         "header": "occid",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "occid"
     },
     "notes": {
         "domain": "image",
@@ -127,44 +143,51 @@
         "length": 350,
         "source": "https://ac.tdwg.org/termlist/#ac_comments",
         "definition": "Any comment provided on the media resource, as free-form text.",
-        "comments": "Comments may refer to the resource itself (e.g., asserting a taxon name or location of a biological subject in an image), or to the relation between resource and associated metadata (e.g., asserting that the taxon name given in the metadata is wrong, without asserting a positive identification). There is a separate item for Reviewer Comments, which is defined more as an expert-level review. Implementers or communities of practice might establish conventions about the meaning of the absence of a commenter, but this specification is silent on that matter."
+        "comments": "Comments may refer to the resource itself (e.g., asserting a taxon name or location of a biological subject in an image), or to the relation between resource and associated metadata (e.g., asserting that the taxon name given in the metadata is wrong, without asserting a positive identification). There is a separate item for Reviewer Comments, which is defined more as an expert-level review. Implementers or communities of practice might establish conventions about the meaning of the absence of a commenter, but this specification is silent on that matter.",
+        "key": "notes"
     },
     "anatomy": {
         "domain": "image",
         "header": "anatomy",
         "label": "Anatomy",
         "dataType": "string",
-        "length": 100
+        "length": 100,
+        "key": "anatomy"
     },
     "username": {
         "domain": "image",
         "header": "username",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "username"
     },
     "sourceidentifier": {
         "domain": "image",
         "header": "sourceIdentifier",
         "dataType": "string",
-        "length": 150
+        "length": 150,
+        "key": "sourceidentifier"
     },
     "sortsequence": {
         "domain": "image",
         "header": "sortSequence",
         "label": "Sort Sequence",
         "dataType": "number",
-        "length": 10
+        "length": 10,
+        "key": "sortsequence"
     },
     "guid": {
         "domain": "image",
         "header": "guid",
         "dataType": "string",
-        "length": 45
+        "length": 45,
+        "key": "guid"
     },
     "initialtimestamp": {
         "domain": "image",
         "header": "initialTimestamp",
         "dataType": "timestamp",
-        "length": 0
+        "length": 0,
+        "key": "initialtimestamp"
     }
 }
