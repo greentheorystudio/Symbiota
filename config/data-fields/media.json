@@ -1,50 +1,59 @@
 {
     "mediaid": {
+        "domain": "media",
         "header": "mediaid",
         "dataType": "number",
         "length": 10
     },
     "tid": {
+        "domain": "media",
         "header": "tid",
         "dataType": "number",
         "length": 10
     },
     "occid": {
+        "domain": "media",
         "header": "occid",
         "dataType": "number",
         "length": 10
     },
     "accessuri": {
+        "domain": "media",
         "header": "accessURI",
         "label": "URL",
         "dataType": "string",
         "length": 255
     },
     "thumbnailaccessuri": {
+        "domain": "media",
         "header": "thumbnailAccessURI",
         "label": "Thumbnail URL",
         "dataType": "string",
         "length": 255
     },
     "originalaccessuri": {
+        "domain": "media",
         "header": "originalAccessURI",
         "label": "Original URL",
         "dataType": "string",
         "length": 255
     },
     "sourceurl": {
+        "domain": "media",
         "header": "sourceURL",
         "label": "Source URL",
         "dataType": "string",
         "length": 255
     },
     "descriptivetranscripturi": {
+        "domain": "media",
         "header": "descriptiveTranscriptURI",
         "label": "Descriptive Transcript URL",
         "dataType": "string",
         "length": 255
     },
     "title": {
+        "domain": "media",
         "header": "title",
         "label": "Title",
         "dataType": "string",
@@ -53,6 +62,7 @@
         "definition": "A name given to the resource."
     },
     "creator": {
+        "domain": "media",
         "header": "creator",
         "label": "Creator",
         "dataType": "string",
@@ -62,16 +72,19 @@
         "comments": "Recommended practice is to identify the creator with a URI. If this is not possible or feasible, a literal value that identifies the creator may be provided."
     },
     "type": {
+        "domain": "media",
         "header": "type",
         "dataType": "string",
         "length": 45
     },
     "format": {
+        "domain": "media",
         "header": "format",
         "dataType": "string",
         "length": 45
     },
     "caption": {
+        "domain": "media",
         "header": "caption",
         "label": "Caption",
         "dataType": "string",
@@ -81,12 +94,14 @@
         "comments": "If both description and caption are present in the metadata, a description is typically displayed instead of the resource, a caption together with the resource. Thus, in HTML it would be appropriate to use ac:caption values in figcaption elements. Often only one of description or caption is present; choose the term most appropriate for your metadata."
     },
     "alttext": {
+        "domain": "media",
         "header": "altText",
         "label": "Alt-Text",
         "dataType": "string",
         "length": 355
     },
     "owner": {
+        "domain": "media",
         "header": "rightsHolder",
         "label": "Rights Holder",
         "dataType": "string",
@@ -96,24 +111,28 @@
         "comments": "Recommended practice is to refer to the rights holder with a URI. If this is not possible or feasible, a literal value that identifies the rights holder may be provided."
     },
     "furtherinformationurl": {
+        "domain": "media",
         "header": "furtherInformationURL",
         "label": "Further Information URL",
         "dataType": "string",
         "length": 2048
     },
     "language": {
+        "domain": "media",
         "header": "language",
         "label": "Language",
         "dataType": "string",
         "length": 45
     },
     "usageterms": {
+        "domain": "media",
         "header": "usageTerms",
         "label": "Usage Terms",
         "dataType": "string",
         "length": 255
     },
     "rights": {
+        "domain": "media",
         "header": "rights",
         "label": "Rights",
         "dataType": "string",
@@ -123,30 +142,35 @@
         "comments": "Typically, rights information includes a statement about various property rights associated with the resource, including intellectual property rights. Recommended practice is to refer to a rights statement with a URI. If this is not possible or feasible, a literal value (name, label, or short text) may be provided."
     },
     "bibliographiccitation": {
+        "domain": "media",
         "header": "bibliographicCitation",
         "label": "Bibliographic Citation",
         "dataType": "string",
         "length": 255
     },
     "publisher": {
+        "domain": "media",
         "header": "publisher",
         "label": "Publisher",
         "dataType": "string",
         "length": 255
     },
     "contributor": {
+        "domain": "media",
         "header": "contributor",
         "label": "Contributor",
         "dataType": "string",
         "length": 255
     },
     "locationcreated": {
+        "domain": "media",
         "header": "locationCreated",
         "label": "Location Created",
         "dataType": "string",
         "length": 1000
     },
     "notes": {
+        "domain": "media",
         "header": "comments",
         "label": "Comments",
         "dataType": "string",
@@ -156,12 +180,14 @@
         "comments": "Comments may refer to the resource itself (e.g., asserting a taxon name or location of a biological subject in an image), or to the relation between resource and associated metadata (e.g., asserting that the taxon name given in the metadata is wrong, without asserting a positive identification). There is a separate item for Reviewer Comments, which is defined more as an expert-level review. Implementers or communities of practice might establish conventions about the meaning of the absence of a commenter, but this specification is silent on that matter."
     },
     "anatomy": {
+        "domain": "media",
         "header": "anatomy",
         "label": "Anatomy",
         "dataType": "string",
         "length": 100
     },
     "description": {
+        "domain": "media",
         "header": "description",
         "label": "Description",
         "dataType": "string",
@@ -171,27 +197,32 @@
         "comments": "Description may include but is not limited to: an abstract, a table of contents, a graphical representation, or a free-text account of the resource."
     },
     "username": {
+        "domain": "media",
         "header": "username",
         "dataType": "string",
         "length": 45
     },
     "sourceidentifier": {
+        "domain": "media",
         "header": "sourceIdentifier",
         "dataType": "string",
         "length": 150
     },
     "sortsequence": {
+        "domain": "media",
         "header": "sortSequence",
         "label": "Sort Sequence",
         "dataType": "number",
         "length": 10
     },
     "guid": {
+        "domain": "media",
         "header": "guid",
         "dataType": "string",
         "length": 45
     },
     "initialtimestamp": {
+        "domain": "media",
         "header": "initialTimestamp",
         "dataType": "timestamp",
         "length": 0

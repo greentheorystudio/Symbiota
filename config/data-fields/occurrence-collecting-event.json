@@ -1,25 +1,30 @@
 {
     "eventid": {
+        "domain": "occurrence-collecting-event",
         "header": "eventID",
         "dataType": "number",
         "length": 11
     },
     "collid": {
+        "domain": "occurrence-collecting-event",
         "header": "collid",
         "dataType": "number",
         "length": 10
     },
     "locationid": {
+        "domain": "occurrence-collecting-event",
         "header": "locationID",
         "dataType": "number",
         "length": 11
     },
     "eventtype": {
+        "domain": "occurrence-collecting-event",
         "header": "eventType",
         "dataType": "string",
         "length": 255
     },
     "fieldnotes": {
+        "domain": "occurrence-collecting-event",
         "header": "fieldNotes",
         "label": "Field Notes",
         "dataType": "text",
@@ -30,6 +35,7 @@
         "examples": "Notes available in the Grinnell-Miller Library."
     },
     "fieldnumber": {
+        "domain": "occurrence-collecting-event",
         "header": "fieldNumber",
         "label": "Field Number",
         "dataType": "string",
@@ -40,6 +46,7 @@
         "examples": "RV Sol 87-03-08"
     },
     "recordedby": {
+        "domain": "occurrence-collecting-event",
         "header": "recordedBy",
         "label": "Collector/Observer",
         "dataType": "string",
@@ -50,6 +57,7 @@
         "examples": "José E. Crespo | Oliver P. Pearson | Anita K. Pearson"
     },
     "recordnumber": {
+        "domain": "occurrence-collecting-event",
         "header": "recordNumber",
         "label": "Number",
         "dataType": "string",
@@ -60,12 +68,14 @@
         "examples": "OPP 7101"
     },
     "associatedcollectors": {
+        "domain": "occurrence-collecting-event",
         "header": "associatedCollectors",
         "label": "Associated Collectors",
         "dataType": "string",
         "length": 255
     },
     "eventdate": {
+        "domain": "occurrence-collecting-event",
         "header": "eventDate",
         "label": "Date",
         "dataType": "date",
@@ -76,6 +86,7 @@
         "examples": "1809-02-12 (some time during 12 February 1809) | 1906-06 (some time in June 1906) | 1971 (some time in the year 1971)"
     },
     "eventtime": {
+        "domain": "occurrence-collecting-event",
         "header": "eventTime",
         "label": "Time",
         "dataType": "time",
@@ -85,6 +96,7 @@
         "comments": "Recommended best practice is to use a time of day that conforms to ISO 8601-1:2019."
     },
     "year": {
+        "domain": "occurrence-collecting-event",
         "header": "year",
         "label": "Year",
         "dataType": "number",
@@ -94,6 +106,7 @@
         "examples": "1160 | 2008"
     },
     "month": {
+        "domain": "occurrence-collecting-event",
         "header": "month",
         "label": "Month",
         "dataType": "number",
@@ -103,6 +116,7 @@
         "examples": "1 (January) | 10 (October)"
     },
     "day": {
+        "domain": "occurrence-collecting-event",
         "header": "day",
         "label": "Day",
         "dataType": "number",
@@ -112,6 +126,7 @@
         "examples": "9 | 28"
     },
     "startdayofyear": {
+        "domain": "occurrence-collecting-event",
         "header": "startDayOfYear",
         "label": "Start Day of Year",
         "dataType": "number",
@@ -121,6 +136,7 @@
         "examples": "1 (1 January) | 366 (31 December) | 365 (30 December in a leap year, 31 December in a non-leap year)"
     },
     "enddayofyear": {
+        "domain": "occurrence-collecting-event",
         "header": "endDayOfYear",
         "label": "End Day of Year",
         "dataType": "number",
@@ -130,6 +146,7 @@
         "examples": "1 (1 January) | 32 (1 February) | 366 (31 December) | 365 (30 December in a leap year, 31 December in a non-leap year)"
     },
     "verbatimeventdate": {
+        "domain": "occurrence-collecting-event",
         "header": "verbatimEventDate",
         "label": "Verbatim Date",
         "dataType": "string",
@@ -139,6 +156,7 @@
         "examples": "spring 1910 | Marzo 2002 | 1999-03-XX | 17IV1934"
     },
     "habitat": {
+        "domain": "occurrence-collecting-event",
         "header": "habitat",
         "label": "Habitat",
         "dataType": "text",
@@ -149,18 +167,21 @@
         "examples": "oak savanna | pre-cordilleran steppe"
     },
     "localitysecurity": {
+        "domain": "occurrence-collecting-event",
         "header": "localitySecurity",
         "label": "Locality Security",
         "dataType": "number",
         "length": 10
     },
     "localitysecurityreason": {
+        "domain": "occurrence-collecting-event",
         "header": "localitySecurityReason",
         "label": "Locality Security Reason",
         "dataType": "string",
         "length": 100
     },
     "decimallatitude": {
+        "domain": "occurrence-collecting-event",
         "header": "decimalLatitude",
         "label": "Latitude",
         "dataType": "number",
@@ -170,6 +191,7 @@
         "examples": "-41.0983423"
     },
     "decimallongitude": {
+        "domain": "occurrence-collecting-event",
         "header": "decimalLongitude",
         "label": "Longitude",
         "dataType": "number",
@@ -179,6 +201,7 @@
         "examples": "-121.1761111"
     },
     "geodeticdatum": {
+        "domain": "occurrence-collecting-event",
         "header": "geodeticDatum",
         "label": "Datum",
         "dataType": "string",
@@ -189,6 +212,7 @@
         "examples": "EPSG:4326 | WGS84 | NAD27 | Campo Inchauspe | European 1950 | Clarke 1866"
     },
     "coordinateuncertaintyinmeters": {
+        "domain": "occurrence-collecting-event",
         "header": "coordinateUncertaintyInMeters",
         "label": "Uncertainty",
         "dataType": "number",
@@ -198,6 +222,7 @@
         "examples": "30 (reasonable lower limit on or after 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 100 (reasonable lower limit before 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 71 (uncertainty for a UTM coordinate having 100 meter precision and a known spatial reference system)"
     },
     "footprintwkt": {
+        "domain": "occurrence-collecting-event",
         "header": "footprintWKT",
         "label": "Footprint WKT",
         "dataType": "text",
@@ -207,6 +232,7 @@
         "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value."
     },
     "eventremarks": {
+        "domain": "occurrence-collecting-event",
         "header": "eventRemarks",
         "label": "Event Remarks",
         "dataType": "text",
@@ -216,6 +242,7 @@
         "examples": "After the recent rains the river is nearly at flood stage."
     },
     "georeferencedby": {
+        "domain": "occurrence-collecting-event",
         "header": "georeferencedBy",
         "label": "Georeferenced By",
         "dataType": "string",
@@ -226,6 +253,7 @@
         "examples": "Brad Millen (ROM) | Kristina Yamamoto | Janet Fang"
     },
     "georeferenceprotocol": {
+        "domain": "occurrence-collecting-event",
         "header": "georeferenceProtocol",
         "label": "Georeference Protocol",
         "dataType": "string",
@@ -236,6 +264,7 @@
         "examples": "Georeferencing Quick Reference Guide (Zermoglio et al. 2020, https://doi.org/10.35035/e09p-h128)"
     },
     "georeferencesources": {
+        "domain": "occurrence-collecting-event",
         "header": "georeferenceSources",
         "label": "Georeference Sources",
         "dataType": "string",
@@ -246,12 +275,14 @@
         "examples": "https://www.geonames.org/ | USGS 1:24000 Florence Montana Quad 1967 | Terrametrics 2008 on Google Earth | GeoLocate"
     },
     "georeferenceverificationstatus": {
+        "domain": "occurrence-collecting-event",
         "header": "georeferenceVerificationStatus",
         "label": "Georeference Verification Status",
         "dataType": "string",
         "length": 32
     },
     "georeferenceremarks": {
+        "domain": "occurrence-collecting-event",
         "header": "georeferenceRemarks",
         "label": "Georeference Remarks",
         "dataType": "string",
@@ -261,6 +292,7 @@
         "examples": "Assumed distance by road (Hwy. 101)"
     },
     "minimumdepthinmeters": {
+        "domain": "occurrence-collecting-event",
         "header": "minimumDepthInMeters",
         "label": "Minimum Depth (m)",
         "dataType": "number",
@@ -270,6 +302,7 @@
         "examples": "0 | 100"
     },
     "maximumdepthinmeters": {
+        "domain": "occurrence-collecting-event",
         "header": "maximumDepthInMeters",
         "label": "Maximum Depth (m)",
         "dataType": "number",
@@ -279,6 +312,7 @@
         "examples": "200"
     },
     "verbatimdepth": {
+        "domain": "occurrence-collecting-event",
         "header": "verbatimDepth",
         "label": "Verbatim Depth",
         "dataType": "string",
@@ -288,6 +322,7 @@
         "examples": "100-200 m"
     },
     "samplingprotocol": {
+        "domain": "occurrence-collecting-event",
         "header": "samplingProtocol",
         "label": "Sampling Protocol",
         "dataType": "string",
@@ -298,6 +333,7 @@
         "examples": "UV light trap | mist net | bottom trawl | ad hoc observation | point count | Penguins from space: faecal stains reveal the location of emperor penguin colonies, https://doi.org/10.1111/j.1466-8238.2009.00467.x"
     },
     "samplingeffort": {
+        "domain": "occurrence-collecting-event",
         "header": "samplingEffort",
         "label": "Sampling Effort",
         "dataType": "string",
@@ -307,23 +343,27 @@
         "examples": "40 trap-nights | 10 observer-hours | 10 km by foot | 30 km by car"
     },
     "repcount": {
+        "domain": "occurrence-collecting-event",
         "header": "repCount",
         "label": "Rep Count",
         "dataType": "number",
         "length": 10
     },
     "labelproject": {
+        "domain": "occurrence-collecting-event",
         "header": "labelProject",
         "label": "Label Project",
         "dataType": "string",
         "length": 250
     },
     "guid": {
+        "domain": "occurrence-collecting-event",
         "header": "guid",
         "dataType": "string",
         "length": 45
     },
     "initialtimestamp": {
+        "domain": "occurrence-collecting-event",
         "header": "initialTimestamp",
         "dataType": "timestamp",
         "length": 0

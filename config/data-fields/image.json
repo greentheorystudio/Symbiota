@@ -1,33 +1,39 @@
 {
     "imgid": {
+        "domain": "image",
         "header": "imgid",
         "dataType": "number",
         "length": 10
     },
     "tid": {
+        "domain": "image",
         "header": "tid",
         "dataType": "number",
         "length": 10
     },
     "url": {
+        "domain": "image",
         "header": "url",
         "label": "URL",
         "dataType": "string",
         "length": 255
     },
     "thumbnailurl": {
+        "domain": "image",
         "header": "thumbnailURL",
         "label": "Thumbnail URL",
         "dataType": "string",
         "length": 255
     },
     "originalurl": {
+        "domain": "image",
         "header": "originalURL",
         "label": "Original URL",
         "dataType": "string",
         "length": 255
     },
     "photographer": {
+        "domain": "image",
         "header": "photographer",
         "label": "Photographer",
         "dataType": "string",
@@ -37,11 +43,13 @@
         "comments": "Recommended practice is to identify the creator with a URI. If this is not possible or feasible, a literal value that identifies the creator may be provided."
     },
     "format": {
+        "domain": "image",
         "header": "format",
         "dataType": "string",
         "length": 45
     },
     "caption": {
+        "domain": "image",
         "header": "caption",
         "label": "Caption",
         "dataType": "string",
@@ -51,12 +59,14 @@
         "comments": "If both description and caption are present in the metadata, a description is typically displayed instead of the resource, a caption together with the resource. Thus, in HTML it would be appropriate to use ac:caption values in figcaption elements. Often only one of description or caption is present; choose the term most appropriate for your metadata."
     },
     "alttext": {
+        "domain": "image",
         "header": "altText",
         "label": "Alt-Text",
         "dataType": "string",
         "length": 355
     },
     "owner": {
+        "domain": "image",
         "header": "rightsHolder",
         "label": "Rights Holder",
         "dataType": "string",
@@ -66,18 +76,21 @@
         "comments": "Recommended practice is to refer to the rights holder with a URI. If this is not possible or feasible, a literal value that identifies the rights holder may be provided."
     },
     "sourceurl": {
+        "domain": "image",
         "header": "sourceURL",
         "label": "Source URL",
         "dataType": "string",
         "length": 255
     },
     "referenceurl": {
+        "domain": "image",
         "header": "referenceURL",
         "label": "Reference URL",
         "dataType": "string",
         "length": 255
     },
     "copyright": {
+        "domain": "image",
         "header": "copyright",
         "label": "Rights",
         "dataType": "string",
@@ -87,23 +100,27 @@
         "comments": "Typically, rights information includes a statement about various property rights associated with the resource, including intellectual property rights. Recommended practice is to refer to a rights statement with a URI. If this is not possible or feasible, a literal value (name, label, or short text) may be provided."
     },
     "rights": {
+        "domain": "image",
         "header": "rights",
         "label": "Rights",
         "dataType": "string",
         "length": 255
     },
     "locality": {
+        "domain": "image",
         "header": "locality",
         "label": "Locality",
         "dataType": "string",
         "length": 250
     },
     "occid": {
+        "domain": "image",
         "header": "occid",
         "dataType": "number",
         "length": 10
     },
     "notes": {
+        "domain": "image",
         "header": "comments",
         "label": "Comments",
         "dataType": "string",
@@ -113,33 +130,39 @@
         "comments": "Comments may refer to the resource itself (e.g., asserting a taxon name or location of a biological subject in an image), or to the relation between resource and associated metadata (e.g., asserting that the taxon name given in the metadata is wrong, without asserting a positive identification). There is a separate item for Reviewer Comments, which is defined more as an expert-level review. Implementers or communities of practice might establish conventions about the meaning of the absence of a commenter, but this specification is silent on that matter."
     },
     "anatomy": {
+        "domain": "image",
         "header": "anatomy",
         "label": "Anatomy",
         "dataType": "string",
         "length": 100
     },
     "username": {
+        "domain": "image",
         "header": "username",
         "dataType": "string",
         "length": 45
     },
     "sourceidentifier": {
+        "domain": "image",
         "header": "sourceIdentifier",
         "dataType": "string",
         "length": 150
     },
     "sortsequence": {
+        "domain": "image",
         "header": "sortSequence",
         "label": "Sort Sequence",
         "dataType": "number",
         "length": 10
     },
     "guid": {
+        "domain": "image",
         "header": "guid",
         "dataType": "string",
         "length": 45
     },
     "initialtimestamp": {
+        "domain": "image",
         "header": "initialTimestamp",
         "dataType": "timestamp",
         "length": 0

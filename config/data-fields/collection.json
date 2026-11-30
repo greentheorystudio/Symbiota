@@ -1,13 +1,16 @@
 {
     "collid": {
+        "domain": "collection",
         "dataType": "number",
         "length": 10
     },
     "ccpk": {
+        "domain": "collection",
         "dataType": "number",
         "length": 10
     },
     "institutioncode": {
+        "domain": "collection",
         "dataType": "string",
         "length": 45,
         "source": "https://dwc.tdwg.org/terms/#dwc:institutionCode",
@@ -15,6 +18,7 @@
         "examples": "MVZ | FMNH | CLO | UCMP"
     },
     "collectioncode": {
+        "domain": "collection",
         "dataType": "string",
         "length": 45,
         "source": "https://dwc.tdwg.org/terms/#dwc:collectionCode",
@@ -22,90 +26,111 @@
         "examples": "Mammals | Hildebrandt | EBIRD | VP"
     },
     "collectionname": {
+        "domain": "collection",
         "dataType": "string",
         "length": 150
     },
     "collectionid": {
+        "domain": "collection",
         "dataType": "string",
         "length": 100
     },
     "datasetid": {
+        "domain": "collection",
         "dataType": "string",
         "length": 250
     },
     "datasetname": {
+        "domain": "collection",
         "dataType": "string",
         "length": 100
     },
     "iid": {
+        "domain": "collection",
         "dataType": "number",
         "length": 10
     },
     "fulldescription": {
+        "domain": "collection",
         "dataType": "string",
         "length": 2000
     },
     "homepage": {
+        "domain": "collection",
         "dataType": "string",
         "length": 250
     },
     "individualurl": {
+        "domain": "collection",
         "dataType": "string",
         "length": 500
     },
     "contact": {
+        "domain": "collection",
         "dataType": "string",
         "length": 250
     },
     "email": {
+        "domain": "collection",
         "dataType": "string",
         "length": 45
     },
     "latitudedecimal": {
+        "domain": "collection",
         "dataType": "number",
         "length": 8
     },
     "longitudedecimal": {
+        "domain": "collection",
         "dataType": "number",
         "length": 9
     },
     "icon": {
+        "domain": "collection",
         "dataType": "string",
         "length": 250,
         "comments": "Upload an icon image file or enter the URL of an image icon that represents the collection."
     },
     "colltype": {
+        "domain": "collection",
         "dataType": "string",
         "length": 45,
         "comments": "The primary basis or record for data records within the collection."
     },
     "managementtype": {
+        "domain": "collection",
         "dataType": "string",
         "length": 45,
         "comments": "Set to Live Data if the primary management of the data is occurring within this collection, in this portal. Set to Snapshot is the data is a snapshot dataset of data being managed outside of this collection in this portal."
     },
     "datarecordingmethod": {
+        "domain": "collection",
         "dataType": "string",
         "length": 45
     },
     "defaultrepcount": {
+        "domain": "collection",
         "dataType": "number",
         "length": 11
     },
     "collectionguid": {
+        "domain": "collection",
         "dataType": "string",
         "length": 45
     },
     "securitykey": {
+        "domain": "collection",
         "dataType": "string",
         "length": 45
     },
     "guidtarget": {
+        "domain": "collection",
         "dataType": "string",
         "length": 45,
         "comments": "Live Data collections usually use the internally Generated GUID source, while Snapshot collections usually use Occurrence ID source."
     },
     "rightsholder": {
+        "domain": "collection",
         "dataType": "string",
         "length": 250,
         "source": "https://dwc.tdwg.org/terms/#dcterms:rightsHolder",
@@ -113,6 +138,7 @@
         "examples": "The Regents of the University of California"
     },
     "rights": {
+        "domain": "collection",
         "dataType": "string",
         "length": 250,
         "source": "https://dwc.tdwg.org/terms/#dcterms:license",
@@ -120,31 +146,38 @@
         "examples": "http://creativecommons.org/publicdomain/zero/1.0/legalcode"
     },
     "usageterm": {
+        "domain": "collection",
         "dataType": "string",
         "length": 250
     },
     "publishtogbif": {
+        "domain": "collection",
         "dataType": "number",
         "length": 11,
         "comments": "Activates the GBIF publishing tools within the Darwin Core Archive Publishing module."
     },
     "aggkeysstr": {
+        "domain": "collection",
         "dataType": "string",
         "length": 1000
     },
     "dwcaurl": {
+        "domain": "collection",
         "dataType": "string",
         "length": 250
     },
     "dwcapublishtimestamp": {
+        "domain": "collection",
         "dataType": "timestamp",
         "length": 0
     },
     "bibliographiccitation": {
+        "domain": "collection",
         "dataType": "string",
         "length": 1000
     },
     "accessrights": {
+        "domain": "collection",
         "dataType": "string",
         "length": 1000,
         "source": "https://dwc.tdwg.org/terms/#dcterms:accessRights",
@@ -152,14 +185,17 @@
         "examples": "not-for-profit use only | https://www.fieldmuseum.org/field-museum-natural-history-conditions-and-suggested-norms-use-collections-data-and-images"
     },
     "configjson": {
+        "domain": "collection",
         "dataType": "json",
         "length": 0
     },
     "ispublic": {
+        "domain": "collection",
         "dataType": "number",
         "length": 6
     },
     "initialtimestamp": {
+        "domain": "collection",
         "dataType": "timestamp",
         "length": 0
     }

@@ -1,15 +1,18 @@
 {
     "detid": {
+        "domain": "occurrence-determination",
         "header": "detid",
         "dataType": "number",
         "length": 10
     },
     "occid": {
+        "domain": "occurrence-determination",
         "header": "occid",
         "dataType": "number",
         "length": 10
     },
     "identifiedby": {
+        "domain": "occurrence-determination",
         "header": "identifiedBy",
         "label": "Identified By",
         "dataType": "string",
@@ -20,6 +23,7 @@
         "examples": "James L. Patton | Theodore Pappenfuss | Robert Macey"
     },
     "dateidentified": {
+        "domain": "occurrence-determination",
         "header": "dateIdentified",
         "label": "Date Identified",
         "dataType": "string",
@@ -30,28 +34,33 @@
         "examples": "1809-02-12 (some time during 12 February 1809) | 1906-06 (some time in June 1906) | 1971 (some time in the year 1971) | 1900/1909 (some time during the interval between the beginning of the year 1900 and the end of the year 1909) | 2007-11-13/15 (some time in the interval between 13 November 2007 and 15 November 2007)"
     },
     "sciname": {
+        "domain": "occurrence-determination",
         "header": "sciname",
         "label": "Scientific Name",
         "dataType": "string",
         "length": 100
     },
     "verbatimscientificname": {
+        "domain": "occurrence-determination",
         "header": "verbatimScientificName",
         "dataType": "string",
         "length": 255
     },
     "tid": {
+        "domain": "occurrence-determination",
         "header": "tid",
         "dataType": "number",
         "length": 10
     },
     "scientificnameauthorship": {
+        "domain": "occurrence-determination",
         "header": "scientificNameAuthorship",
         "label": "Author",
         "dataType": "string",
         "length": 100
     },
     "identificationqualifier": {
+        "domain": "occurrence-determination",
         "header": "identificationQualifier",
         "label": "ID Qualifier",
         "dataType": "string",
@@ -62,18 +71,21 @@
         "examples": "aff. agrifolia var. oxyadenia (for Quercus aff. agrifolia var. oxyadenia with accompanying values Quercus in genus, agrifolia in specificEpithet, oxyadenia in infraspecificEpithet, and var. in taxonRank) | cf. var. oxyadenia (for Quercus agrifolia cf. var. oxyadenia with accompanying values Quercus in genus, agrifolia in specificEpithet, oxyadenia in infraspecificEpithet, and var. in taxonRank)"
     },
     "iscurrent": {
+        "domain": "occurrence-determination",
         "header": "isCurrent",
         "label": "Current Determination",
         "dataType": "number",
         "length": 11
     },
     "printqueue": {
+        "domain": "occurrence-determination",
         "header": "printQueue",
         "label": "Annotation Queue",
         "dataType": "number",
         "length": 11
     },
     "identificationreferences": {
+        "domain": "occurrence-determination",
         "header": "identificationReferences",
         "label": "ID References",
         "dataType": "string",
@@ -84,6 +96,7 @@
         "examples": "Aves del Noroeste Patagonico. Christie et al. 2004. | Stebbins, R. Field Guide to Western Reptiles and Amphibians. 3rd Edition. 2003. | Irschick, D.J. and Shaffer, H.B. (1997). The polytypic species revisited: Morphological differentiation among tiger salamanders (Ambystoma tigrinum) (Amphibia: Caudata). Herpetologica, 53(1), 30-49."
     },
     "identificationremarks": {
+        "domain": "occurrence-determination",
         "header": "identificationRemarks",
         "label": "ID Remarks",
         "dataType": "string",
@@ -93,16 +106,19 @@
         "examples": "Distinguished between Anthus correndera and Anthus hellmayri based on the comparative lengths of the uñas."
     },
     "sortsequence": {
+        "domain": "occurrence-determination",
         "header": "sortSequence",
         "dataType": "number",
         "length": 10
     },
     "guid": {
+        "domain": "occurrence-determination",
         "header": "guid",
         "dataType": "string",
         "length": 45
     },
     "initialtimestamp": {
+        "domain": "occurrence-determination",
         "header": "initialTimestamp",
         "dataType": "timestamp",
         "length": 0

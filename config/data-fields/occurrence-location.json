@@ -1,27 +1,32 @@
 {
     "locationid": {
+        "domain": "occurrence-location",
         "header": "locationID",
         "dataType": "number",
         "length": 11
     },
     "collid": {
+        "domain": "occurrence-location",
         "header": "collid",
         "dataType": "number",
         "length": 10
     },
     "locationname": {
+        "domain": "occurrence-location",
         "header": "locationName",
         "label": "Location Name",
         "dataType": "string",
         "length": 255
     },
     "locationcode": {
+        "domain": "occurrence-location",
         "header": "locationCode",
         "label": "Location Code",
         "dataType": "string",
         "length": 50
     },
     "island": {
+        "domain": "occurrence-location",
         "header": "island",
         "label": "Island",
         "dataType": "string",
@@ -32,6 +37,7 @@
         "examples": "Nosy Be | Bikini Atoll | Vancouver | Viti Levu | Zanzibar"
     },
     "islandgroup": {
+        "domain": "occurrence-location",
         "header": "islandGroup",
         "label": "Island Group",
         "dataType": "string",
@@ -42,6 +48,7 @@
         "examples": "Alexander Archipelago | Archipiélago Diego Ramírez | Seychelles"
     },
     "waterbody": {
+        "domain": "occurrence-location",
         "header": "waterBody",
         "label": "Water Body",
         "dataType": "string",
@@ -52,6 +59,7 @@
         "examples": "Indian Ocean | Baltic Sea | Hudson River | Lago Nahuel Huapi"
     },
     "continent": {
+        "domain": "occurrence-location",
         "header": "continent",
         "label": "Continent",
         "dataType": "string",
@@ -62,6 +70,7 @@
         "examples": "Africa | Antarctica | Asia | Europe | North America | Oceania | South America"
     },
     "country": {
+        "domain": "occurrence-location",
         "header": "country",
         "label": "Country",
         "dataType": "string",
@@ -72,6 +81,7 @@
         "examples": "Denmark | Colombia | España"
     },
     "stateprovince": {
+        "domain": "occurrence-location",
         "header": "stateProvince",
         "label": "State/Province",
         "dataType": "string",
@@ -82,6 +92,7 @@
         "examples": "Montana | Minas Gerais | Córdoba"
     },
     "county": {
+        "domain": "occurrence-location",
         "header": "county",
         "label": "County",
         "dataType": "string",
@@ -92,6 +103,7 @@
         "examples": "Missoula | Los Lagos | Mataró"
     },
     "municipality": {
+        "domain": "occurrence-location",
         "header": "municipality",
         "label": "Municipality",
         "dataType": "string",
@@ -102,6 +114,7 @@
         "examples": "Holzminden | Araçatuba | Ga-Segonyana"
     },
     "locality": {
+        "domain": "occurrence-location",
         "header": "locality",
         "label": "Locality",
         "dataType": "text",
@@ -112,18 +125,21 @@
         "examples": "Bariloche, 25 km NNE via Ruta Nacional 40 (=Ruta 237) | Queets Rainforest, Olympic National Park"
     },
     "localitysecurity": {
+        "domain": "occurrence-location",
         "header": "localitySecurity",
         "label": "Locality Security",
         "dataType": "number",
         "length": 10
     },
     "localitysecurityreason": {
+        "domain": "occurrence-location",
         "header": "localitySecurityReason",
         "label": "Locality Security Reason",
         "dataType": "string",
         "length": 100
     },
     "decimallatitude": {
+        "domain": "occurrence-location",
         "header": "decimalLatitude",
         "label": "Latitude",
         "dataType": "number",
@@ -133,6 +149,7 @@
         "examples": "-41.0983423"
     },
     "decimallongitude": {
+        "domain": "occurrence-location",
         "header": "decimalLongitude",
         "label": "Longitude",
         "dataType": "number",
@@ -142,6 +159,7 @@
         "examples": "-121.1761111"
     },
     "geodeticdatum": {
+        "domain": "occurrence-location",
         "header": "geodeticDatum",
         "label": "Datum",
         "dataType": "string",
@@ -152,6 +170,7 @@
         "examples": "EPSG:4326 | WGS84 | NAD27 | Campo Inchauspe | European 1950 | Clarke 1866"
     },
     "coordinateuncertaintyinmeters": {
+        "domain": "occurrence-location",
         "header": "coordinateUncertaintyInMeters",
         "label": "Uncertainty",
         "dataType": "number",
@@ -161,6 +180,7 @@
         "examples": "30 (reasonable lower limit on or after 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 100 (reasonable lower limit before 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 71 (uncertainty for a UTM coordinate having 100 meter precision and a known spatial reference system)"
     },
     "footprintwkt": {
+        "domain": "occurrence-location",
         "header": "footprintWKT",
         "label": "Footprint WKT",
         "dataType": "text",
@@ -170,6 +190,7 @@
         "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value."
     },
     "coordinateprecision": {
+        "domain": "occurrence-location",
         "header": "coordinatePrecision",
         "dataType": "number",
         "length": 0,
@@ -178,6 +199,7 @@
         "examples": "0.00001 (normal GPS limit for decimal degrees) | 0.000278 (nearest second) | 0.01667 (nearest minute) | 1.0 (nearest degree)"
     },
     "locationremarks": {
+        "domain": "occurrence-location",
         "header": "locationRemarks",
         "label": "Location Remarks",
         "dataType": "text",
@@ -187,6 +209,7 @@
         "examples": "under water since 2005"
     },
     "verbatimcoordinates": {
+        "domain": "occurrence-location",
         "header": "verbatimCoordinates",
         "label": "Verbatim Coordinates",
         "dataType": "string",
@@ -196,6 +219,7 @@
         "examples": "41 05 54S 121 05 34W | 17T 630000 4833400"
     },
     "verbatimcoordinatesystem": {
+        "domain": "occurrence-location",
         "header": "verbatimCoordinateSystem",
         "dataType": "string",
         "length": 255,
@@ -205,6 +229,7 @@
         "examples": "decimal degrees | degrees decimal minutes | degrees minutes seconds | UTM"
     },
     "georeferencedby": {
+        "domain": "occurrence-location",
         "header": "georeferencedBy",
         "label": "Georeferenced By",
         "dataType": "string",
@@ -215,6 +240,7 @@
         "examples": "Brad Millen (ROM) | Kristina Yamamoto | Janet Fang"
     },
     "georeferenceprotocol": {
+        "domain": "occurrence-location",
         "header": "georeferenceProtocol",
         "label": "Georeference Protocol",
         "dataType": "string",
@@ -225,6 +251,7 @@
         "examples": "Georeferencing Quick Reference Guide (Zermoglio et al. 2020, https://doi.org/10.35035/e09p-h128)"
     },
     "georeferencesources": {
+        "domain": "occurrence-location",
         "header": "georeferenceSources",
         "label": "Georeference Sources",
         "dataType": "string",
@@ -235,12 +262,14 @@
         "examples": "https://www.geonames.org/ | USGS 1:24000 Florence Montana Quad 1967 | Terrametrics 2008 on Google Earth | GeoLocate"
     },
     "georeferenceverificationstatus": {
+        "domain": "occurrence-location",
         "header": "georeferenceVerificationStatus",
         "label": "Georeference Verification Status",
         "dataType": "string",
         "length": 32
     },
     "georeferenceremarks": {
+        "domain": "occurrence-location",
         "header": "georeferenceRemarks",
         "label": "Georeference Remarks",
         "dataType": "string",
@@ -250,6 +279,7 @@
         "examples": "Assumed distance by road (Hwy. 101)"
     },
     "minimumelevationinmeters": {
+        "domain": "occurrence-location",
         "header": "minimumelEvationInMeters",
         "label": "Minimum Elevation (m)",
         "dataType": "number",
@@ -259,6 +289,7 @@
         "examples": "-100 | 802"
     },
     "maximumelevationinmeters": {
+        "domain": "occurrence-location",
         "header": "maximumelEvationInMeters",
         "label": "Maximum Elevation (m)",
         "dataType": "number",
@@ -268,6 +299,7 @@
         "examples": "1236"
     },
     "verbatimelevation": {
+        "domain": "occurrence-location",
         "header": "verbatimElevation",
         "label": "Verbatim Elevation",
         "dataType": "string",
@@ -277,11 +309,13 @@
         "examples": "100-200 m"
     },
     "guid": {
+        "domain": "occurrence-location",
         "header": "guid",
         "dataType": "string",
         "length": 45
     },
     "initialtimestamp": {
+        "domain": "occurrence-location",
         "header": "initialTimestamp",
         "dataType": "timestamp",
         "length": 0

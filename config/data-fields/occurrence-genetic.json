@@ -1,15 +1,18 @@
 {
     "idoccurgenetic": {
+        "domain": "occurrence-genetic",
         "header": "idoccurgenetic",
         "dataType": "number",
         "length": 11
     },
     "occid": {
+        "domain": "occurrence-genetic",
         "header": "occid",
         "dataType": "number",
         "length": 10
     },
     "sourceidentifier": {
+        "domain": "occurrence-genetic",
         "header": "sourceIdentifier",
         "label": "Source Identifier",
         "dataType": "string",
@@ -17,6 +20,7 @@
         "comments": "GenBank accession # or BOLD record #."
     },
     "sourcename": {
+        "domain": "occurrence-genetic",
         "header": "sourceName",
         "label": "Source Name",
         "dataType": "string",
@@ -24,6 +28,7 @@
         "comments": "Public database (e.g., GenBank, Barcode of Life Data Systems) containing the genetic record."
     },
     "description": {
+        "domain": "occurrence-genetic",
         "header": "description",
         "label": "Description",
         "dataType": "string",
@@ -31,6 +36,7 @@
         "comments": "Title of GenBank or Bold record; same as 'Identifier' for BOLD records, which don't have titles."
     },
     "targetgene": {
+        "domain": "occurrence-genetic",
         "header": "targetGene",
         "label": "Target Gene (Locus)",
         "dataType": "string",
@@ -41,6 +47,7 @@
         "examples": "16S rRNA, 18S rRNA, nif, amoA, rpo"
     },
     "targetsubfragment": {
+        "domain": "occurrence-genetic",
         "header": "targetSubfragment",
         "label": "Target Subfragment",
         "dataType": "string",
@@ -51,6 +58,7 @@
         "examples": "V6, V9, ITS"
     },
     "dnasequence": {
+        "domain": "occurrence-genetic",
         "header": "dnaSequence",
         "label": "DNA Sequence",
         "dataType": "text",
@@ -60,6 +68,7 @@
         "examples": "TCTATCCTCAATTATAGGTCATAATTCACCATCAGTAGATTTAGG..."
     },
     "url": {
+        "domain": "occurrence-genetic",
         "header": "url",
         "label": "URL",
         "dataType": "text",
@@ -69,6 +78,7 @@
         "examples": "https://www.ncbi.nlm.nih.gov/genbank/samplerecord/"
     },
     "notes": {
+        "domain": "occurrence-genetic",
         "header": "notes",
         "label": "Notes",
         "dataType": "string",
@@ -76,6 +86,7 @@
         "comments": "Catch-all notes field."
     },
     "authors": {
+        "domain": "occurrence-genetic",
         "header": "authors",
         "label": "Authors",
         "dataType": "string",
@@ -83,6 +94,7 @@
         "comments": "Names of the authors of the genetic record."
     },
     "authorinstitution": {
+        "domain": "occurrence-genetic",
         "header": "authorInstitution",
         "label": "Author Institution",
         "dataType": "string",
@@ -90,6 +102,7 @@
         "comments": "Home institution of author(s); in the first 'journal' field of a GenBank record."
     },
     "reference": {
+        "domain": "occurrence-genetic",
         "header": "reference",
         "label": "Reference",
         "dataType": "string",
@@ -97,11 +110,13 @@
         "comments": "Peer-reviewed publication associated with the genetic record; often in the second 'journal' field of a GenBank record; use DOI when available."
     },
     "guid": {
+        "domain": "occurrence-genetic",
         "header": "guid",
         "dataType": "string",
         "length": 45
     },
     "initialtimestamp": {
+        "domain": "occurrence-genetic",
         "header": "initialTimestamp",
         "dataType": "timestamp",
         "length": 0

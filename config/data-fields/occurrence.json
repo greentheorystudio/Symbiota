@@ -1,20 +1,24 @@
 {
     "occid": {
+        "domain": "occurrence",
         "header": "occid",
         "dataType": "number",
         "length": 10
     },
     "collid": {
+        "domain": "occurrence",
         "header": "collid",
         "dataType": "number",
         "length": 10
     },
     "dbpk": {
+        "domain": "occurrence",
         "header": "dbpk",
         "dataType": "string",
         "length": 150
     },
     "basisofrecord": {
+        "domain": "occurrence",
         "header": "basisOfRecord",
         "label": "Basis of Record",
         "dataType": "string",
@@ -25,6 +29,7 @@
         "examples": "PreservedSpecimen | HumanObservation | FossilSpecimen | LivingSpecimen | MaterialSample"
     },
     "occurrenceid": {
+        "domain": "occurrence",
         "header": "occurrenceID",
         "label": "Occurrence ID",
         "dataType": "string",
@@ -35,6 +40,7 @@
         "examples": "http://arctos.database.museum/guid/MSB:Mamm:233627 | 000866d2-c177-4648-a200-ead4007051b9 | urn:catalog:UWBM:Bird:89776"
     },
     "catalognumber": {
+        "domain": "occurrence",
         "header": "catalogNumber",
         "label": "Catalog Number",
         "dataType": "string",
@@ -44,6 +50,7 @@
         "examples": "145732 | 145732a | 2008.1334 | R-4313"
     },
     "othercatalognumbers": {
+        "domain": "occurrence",
         "header": "otherCatalogNumbers",
         "label": "Other Catalog Numbers",
         "dataType": "string",
@@ -54,6 +61,7 @@
         "examples": "FMNH:Mammal:1234 | NPS YELLO6778 | MBG 33424"
     },
     "ownerinstitutioncode": {
+        "domain": "occurrence",
         "header": "ownerInstitutionCode",
         "label": "Owner Institution Code",
         "dataType": "string",
@@ -63,6 +71,7 @@
         "examples": "NPS | APN | InBio"
     },
     "institutionid": {
+        "domain": "occurrence",
         "header": "institutionID",
         "dataType": "string",
         "length": 255,
@@ -72,6 +81,7 @@
         "examples": "https://ror.org/015hz7p22 | http://grscicoll.org/institution/museum-southwestern-biology | https://www.gbif.org/grscicoll/institution/e3d4dcc4-81e2-444c-8a5c-41d1044b5381"
     },
     "collectionid": {
+        "domain": "occurrence",
         "header": "collectionID",
         "dataType": "string",
         "length": 255,
@@ -81,6 +91,7 @@
         "examples": "https://www.gbif.org/grscicoll/collection/fbd3ed74-5a21-4e01-b86a-33d36f032d9c"
     },
     "datasetid": {
+        "domain": "occurrence",
         "header": "datasetID",
         "dataType": "string",
         "length": 255,
@@ -89,6 +100,7 @@
         "examples": "b15d4952-7d20-46f1-8a3e-556a512b04c5"
     },
     "institutioncode": {
+        "domain": "occurrence",
         "header": "institutionCode",
         "label": "Institution Code",
         "dataType": "string",
@@ -98,6 +110,7 @@
         "examples": "MVZ | FMNH | CLO | UCMP"
     },
     "collectioncode": {
+        "domain": "occurrence",
         "header": "collectionCode",
         "label": "Collection Code",
         "dataType": "string",
@@ -107,55 +120,65 @@
         "examples": "Mammals | Hildebrandt | EBIRD | VP"
     },
     "family": {
+        "domain": "occurrence",
         "header": "family",
         "label": "Family",
         "dataType": "string",
         "length": 255
     },
     "verbatimscientificname": {
+        "domain": "occurrence",
         "header": "verbatimScientificName",
         "label": "Verbatim Scientific Name",
         "dataType": "string",
         "length": 255
     },
     "sciname": {
+        "domain": "occurrence",
         "header": "sciname",
         "label": "Scientific Name",
         "dataType": "string",
         "length": 255
     },
     "tid": {
+        "domain": "occurrence",
         "header": "tid",
         "dataType": "number",
         "length": 10
     },
     "genus": {
+        "domain": "occurrence",
         "header": "genus",
         "dataType": "string",
         "length": 255
     },
     "specificepithet": {
+        "domain": "occurrence",
         "header": "specificEpithet",
         "dataType": "string",
         "length": 255
     },
     "taxonrank": {
+        "domain": "occurrence",
         "header": "taxonRank",
         "dataType": "string",
         "length": 32
     },
     "infraspecificepithet": {
+        "domain": "occurrence",
         "header": "infraspecificEpithet",
         "dataType": "string",
         "length": 255
     },
     "scientificnameauthorship": {
+        "domain": "occurrence",
         "header": "scientificNameAuthorship",
         "label": "Author",
         "dataType": "string",
         "length": 255
     },
     "taxonremarks": {
+        "domain": "occurrence",
         "header": "taxonRemarks",
         "label": "Taxon Remarks",
         "dataType": "text",
@@ -165,6 +188,7 @@
         "examples": "this name is a misspelling in common use"
     },
     "identifiedby": {
+        "domain": "occurrence",
         "header": "identifiedBy",
         "label": "Identified By",
         "dataType": "string",
@@ -175,6 +199,7 @@
         "examples": "James L. Patton | Theodore Pappenfuss | Robert Macey"
     },
     "dateidentified": {
+        "domain": "occurrence",
         "header": "dateIdentified",
         "label": "Date Identified",
         "dataType": "string",
@@ -185,6 +210,7 @@
         "examples": "1809-02-12 (some time during 12 February 1809) | 1906-06 (some time in June 1906) | 1971 (some time in the year 1971) | 1900/1909 (some time during the interval between the beginning of the year 1900 and the end of the year 1909) | 2007-11-13/15 (some time in the interval between 13 November 2007 and 15 November 2007)"
     },
     "identificationreferences": {
+        "domain": "occurrence",
         "header": "identificationReferences",
         "label": "ID References",
         "dataType": "text",
@@ -195,6 +221,7 @@
         "examples": "Aves del Noroeste Patagonico. Christie et al. 2004. | Stebbins, R. Field Guide to Western Reptiles and Amphibians. 3rd Edition. 2003. | Irschick, D.J. and Shaffer, H.B. (1997). The polytypic species revisited: Morphological differentiation among tiger salamanders (Ambystoma tigrinum) (Amphibia: Caudata). Herpetologica, 53(1), 30-49."
     },
     "identificationremarks": {
+        "domain": "occurrence",
         "header": "identificationRemarks",
         "label": "ID Remarks",
         "dataType": "text",
@@ -204,6 +231,7 @@
         "examples": "Distinguished between Anthus correndera and Anthus hellmayri based on the comparative lengths of the uñas."
     },
     "identificationqualifier": {
+        "domain": "occurrence",
         "header": "identificationQualifier",
         "label": "ID Qualifier",
         "dataType": "string",
@@ -214,6 +242,7 @@
         "examples": "aff. agrifolia var. oxyadenia (for Quercus aff. agrifolia var. oxyadenia with accompanying values Quercus in genus, agrifolia in specificEpithet, oxyadenia in infraspecificEpithet, and var. in taxonRank) | cf. var. oxyadenia (for Quercus agrifolia cf. var. oxyadenia with accompanying values Quercus in genus, agrifolia in specificEpithet, oxyadenia in infraspecificEpithet, and var. in taxonRank)"
     },
     "typestatus": {
+        "domain": "occurrence",
         "header": "typeStatus",
         "label": "Type Status",
         "dataType": "string",
@@ -224,6 +253,7 @@
         "examples": "holotype of Ctenomys sociabilis. Pearson O. P., and M. I. Christie. 1985. Historia Natural, 5(37):388 | holotype of Pinus abies | holotype of Picea abies"
     },
     "recordedby": {
+        "domain": "occurrence",
         "header": "recordedBy",
         "label": "Collector/Observer",
         "dataType": "string",
@@ -234,6 +264,7 @@
         "examples": "José E. Crespo | Oliver P. Pearson | Anita K. Pearson"
     },
     "recordnumber": {
+        "domain": "occurrence",
         "header": "recordNumber",
         "label": "Number",
         "dataType": "string",
@@ -244,12 +275,14 @@
         "examples": "OPP 7101"
     },
     "associatedcollectors": {
+        "domain": "occurrence",
         "header": "associatedCollectors",
         "label": "Associated Collectors",
         "dataType": "string",
         "length": 255
     },
     "eventdate": {
+        "domain": "occurrence",
         "header": "eventDate",
         "label": "Date",
         "dataType": "date",
@@ -260,6 +293,7 @@
         "examples": "1809-02-12 (some time during 12 February 1809) | 1906-06 (some time in June 1906) | 1971 (some time in the year 1971)"
     },
     "eventtime": {
+        "domain": "occurrence",
         "header": "eventTime",
         "label": "Time",
         "dataType": "time",
@@ -269,6 +303,7 @@
         "comments": "Recommended best practice is to use a time of day that conforms to ISO 8601-1:2019."
     },
     "year": {
+        "domain": "occurrence",
         "header": "year",
         "label": "Year",
         "dataType": "number",
@@ -278,6 +313,7 @@
         "examples": "1160 | 2008"
     },
     "month": {
+        "domain": "occurrence",
         "header": "month",
         "label": "Month",
         "dataType": "number",
@@ -287,6 +323,7 @@
         "examples": "1 (January) | 10 (October)"
     },
     "day": {
+        "domain": "occurrence",
         "header": "day",
         "label": "Day",
         "dataType": "number",
@@ -296,6 +333,7 @@
         "examples": "9 | 28"
     },
     "startdayofyear": {
+        "domain": "occurrence",
         "header": "startDayOfYear",
         "label": "Start Day of Year",
         "dataType": "number",
@@ -305,6 +343,7 @@
         "examples": "1 (1 January) | 366 (31 December) | 365 (30 December in a leap year, 31 December in a non-leap year)"
     },
     "enddayofyear": {
+        "domain": "occurrence",
         "header": "endDayOfYear",
         "label": "End Day of Year",
         "dataType": "number",
@@ -314,6 +353,7 @@
         "examples": "1 (1 January) | 32 (1 February) | 366 (31 December) | 365 (30 December in a leap year, 31 December in a non-leap year)"
     },
     "verbatimeventdate": {
+        "domain": "occurrence",
         "header": "verbatimEventDate",
         "label": "Verbatim Date",
         "dataType": "string",
@@ -323,6 +363,7 @@
         "examples": "spring 1910 | Marzo 2002 | 1999-03-XX | 17IV1934"
     },
     "habitat": {
+        "domain": "occurrence",
         "header": "habitat",
         "label": "Habitat",
         "dataType": "text",
@@ -333,12 +374,14 @@
         "examples": "oak savanna | pre-cordilleran steppe"
     },
     "substrate": {
+        "domain": "occurrence",
         "header": "substrate",
         "label": "Substrate",
         "dataType": "string",
         "length": 500
     },
     "fieldnotes": {
+        "domain": "occurrence",
         "header": "fieldNotes",
         "label": "Field Notes",
         "dataType": "text",
@@ -349,6 +392,7 @@
         "examples": "Notes available in the Grinnell-Miller Library."
     },
     "fieldnumber": {
+        "domain": "occurrence",
         "header": "fieldNumber",
         "label": "Field Number",
         "dataType": "string",
@@ -359,11 +403,13 @@
         "examples": "RV Sol 87-03-08"
     },
     "eventid": {
+        "domain": "occurrence",
         "header": "eventID",
         "dataType": "number",
         "length": 11
     },
     "eventremarks": {
+        "domain": "occurrence",
         "header": "eventRemarks",
         "label": "Event Remarks",
         "dataType": "text",
@@ -373,6 +419,7 @@
         "examples": "After the recent rains the river is nearly at flood stage."
     },
     "occurrenceremarks": {
+        "domain": "occurrence",
         "header": "occurrenceRemarks",
         "label": "Occurrence Remarks",
         "dataType": "text",
@@ -382,6 +429,7 @@
         "examples": "found dead on road"
     },
     "informationwithheld": {
+        "domain": "occurrence",
         "header": "informationWithheld",
         "dataType": "string",
         "length": 250,
@@ -391,6 +439,7 @@
         "examples": "location information not given for endangered species | collector identities withheld | ask about tissue samples"
     },
     "datageneralizations": {
+        "domain": "occurrence",
         "header": "dataGeneralizations",
         "label": "Data Generalizations",
         "dataType": "string",
@@ -401,6 +450,7 @@
         "examples": "Coordinates generalized from original GPS coordinates to the nearest half degree grid cell."
     },
     "associatedoccurrences": {
+        "domain": "occurrence",
         "header": "associatedOccurrences",
         "dataType": "text",
         "length": 0,
@@ -409,6 +459,7 @@
         "comments": "This term can be used to provide a list of associations to other dwc:Occurrences. Note that the dwc:ResourceRelationship class is an alternative means of representing associations, and with more detail. Recommended best practice is to separate the values in a list with space vertical bar space ( | )."
     },
     "associatedtaxa": {
+        "domain": "occurrence",
         "header": "associatedTaxa",
         "label": "Associated Taxa",
         "dataType": "text",
@@ -418,6 +469,7 @@
         "comments": "This term can be used to provide a list of associations to dwc:Taxon records other than the one defined in the dwc:Occurrence. Note that the dwc:ResourceRelationship class is an alternative means of representing associations, and with more detail. This term is not apt for establishing relationships between dwc:Taxon records, only between specific dwc:Occurrences of a dwc:Organism with other dwc:Taxon records. Recommended best practice is to separate the values in a list with space vertical bar space ( | )."
     },
     "dynamicproperties": {
+        "domain": "occurrence",
         "header": "dynamicProperties",
         "label": "Dynamic Properties",
         "dataType": "text",
@@ -427,12 +479,14 @@
         "comments": "Recommended best practice is to use a key:value encoding schema for a data interchange format such as JSON."
     },
     "verbatimattributes": {
+        "domain": "occurrence",
         "header": "verbatimAttributes",
         "label": "Verbatim Attributes",
         "dataType": "text",
         "length": 0
     },
     "behavior": {
+        "domain": "occurrence",
         "header": "behavior",
         "dataType": "string",
         "length": 500,
@@ -442,6 +496,7 @@
         "examples": "roosting | foraging | running"
     },
     "reproductivecondition": {
+        "domain": "occurrence",
         "header": "reproductiveCondition",
         "label": "Reproductive Condition",
         "dataType": "string",
@@ -452,12 +507,14 @@
         "examples": "non-reproductive | pregnant | in bloom | fruit-bearing"
     },
     "cultivationstatus": {
+        "domain": "occurrence",
         "header": "cultivationStatus",
         "label": "Cultivated",
         "dataType": "number",
         "length": 10
     },
     "establishmentmeans": {
+        "domain": "occurrence",
         "header": "establishmentMeans",
         "label": "Establishment Means",
         "dataType": "string",
@@ -468,6 +525,7 @@
         "examples": "native | nativeReintroduced | introduced | introducedAssistedColonisation | vagrant | uncertain"
     },
     "lifestage": {
+        "domain": "occurrence",
         "header": "lifeStage",
         "label": "Life Stage",
         "dataType": "string",
@@ -478,6 +536,7 @@
         "examples": "zygote | larva | juvenile | adult | seedling | flowering | fruiting"
     },
     "sex": {
+        "domain": "occurrence",
         "header": "sex",
         "label": "Sex",
         "dataType": "string",
@@ -488,6 +547,7 @@
         "examples": "female | male | hermaphrodite"
     },
     "individualcount": {
+        "domain": "occurrence",
         "header": "individualCount",
         "label": "Individual Count",
         "dataType": "string",
@@ -497,6 +557,7 @@
         "examples": "1 | 25"
     },
     "samplingprotocol": {
+        "domain": "occurrence",
         "header": "samplingProtocol",
         "label": "Sampling Protocol",
         "dataType": "string",
@@ -507,6 +568,7 @@
         "examples": "UV light trap | mist net | bottom trawl | ad hoc observation | point count | Penguins from space: faecal stains reveal the location of emperor penguin colonies, https://doi.org/10.1111/j.1466-8238.2009.00467.x"
     },
     "samplingeffort": {
+        "domain": "occurrence",
         "header": "samplingEffort",
         "label": "Sampling Effort",
         "dataType": "string",
@@ -516,12 +578,14 @@
         "examples": "40 trap-nights | 10 observer-hours | 10 km by foot | 30 km by car"
     },
     "rep": {
+        "domain": "occurrence",
         "header": "rep",
         "label": "Rep",
         "dataType": "number",
         "length": 10
     },
     "preparations": {
+        "domain": "occurrence",
         "header": "preparations",
         "label": "Preparations",
         "dataType": "string",
@@ -532,11 +596,13 @@
         "examples": "fossil | cast | photograph | DNA extract | skin | skull | skeleton | whole animal (ETOH) | tissue (EDTA)"
     },
     "locationid": {
+        "domain": "occurrence",
         "header": "locationID",
         "dataType": "number",
         "length": 11
     },
     "island": {
+        "domain": "occurrence",
         "header": "island",
         "label": "Island",
         "dataType": "string",
@@ -547,6 +613,7 @@
         "examples": "Nosy Be | Bikini Atoll | Vancouver | Viti Levu | Zanzibar"
     },
     "islandgroup": {
+        "domain": "occurrence",
         "header": "islandGroup",
         "label": "Island Group",
         "dataType": "string",
@@ -557,6 +624,7 @@
         "examples": "Alexander Archipelago | Archipiélago Diego Ramírez | Seychelles"
     },
     "waterbody": {
+        "domain": "occurrence",
         "header": "waterBody",
         "label": "Water Body",
         "dataType": "string",
@@ -567,6 +635,7 @@
         "examples": "Indian Ocean | Baltic Sea | Hudson River | Lago Nahuel Huapi"
     },
     "continent": {
+        "domain": "occurrence",
         "header": "continent",
         "label": "Continent",
         "dataType": "string",
@@ -577,6 +646,7 @@
         "examples": "Africa | Antarctica | Asia | Europe | North America | Oceania | South America"
     },
     "country": {
+        "domain": "occurrence",
         "header": "country",
         "label": "Country",
         "dataType": "string",
@@ -587,6 +657,7 @@
         "examples": "Denmark | Colombia | España"
     },
     "stateprovince": {
+        "domain": "occurrence",
         "header": "stateProvince",
         "label": "State/Province",
         "dataType": "string",
@@ -597,6 +668,7 @@
         "examples": "Montana | Minas Gerais | Córdoba"
     },
     "county": {
+        "domain": "occurrence",
         "header": "county",
         "label": "County",
         "dataType": "string",
@@ -607,6 +679,7 @@
         "examples": "Missoula | Los Lagos | Mataró"
     },
     "municipality": {
+        "domain": "occurrence",
         "header": "municipality",
         "label": "Municipality",
         "dataType": "string",
@@ -617,6 +690,7 @@
         "examples": "Holzminden | Araçatuba | Ga-Segonyana"
     },
     "locality": {
+        "domain": "occurrence",
         "header": "locality",
         "label": "Locality",
         "dataType": "text",
@@ -627,18 +701,21 @@
         "examples": "Bariloche, 25 km NNE via Ruta Nacional 40 (=Ruta 237) | Queets Rainforest, Olympic National Park"
     },
     "localitysecurity": {
+        "domain": "occurrence",
         "header": "localitySecurity",
         "label": "Locality Security",
         "dataType": "number",
         "length": 10
     },
     "localitysecurityreason": {
+        "domain": "occurrence",
         "header": "localitySecurityReason",
         "label": "Locality Security Reason",
         "dataType": "string",
         "length": 100
     },
     "decimallatitude": {
+        "domain": "occurrence",
         "header": "decimalLatitude",
         "label": "Latitude",
         "dataType": "number",
@@ -648,6 +725,7 @@
         "examples": "-41.0983423"
     },
     "decimallongitude": {
+        "domain": "occurrence",
         "header": "decimalLongitude",
         "label": "Longitude",
         "dataType": "number",
@@ -657,6 +735,7 @@
         "examples": "-121.1761111"
     },
     "geodeticdatum": {
+        "domain": "occurrence",
         "header": "geodeticDatum",
         "label": "Datum",
         "dataType": "string",
@@ -667,6 +746,7 @@
         "examples": "EPSG:4326 | WGS84 | NAD27 | Campo Inchauspe | European 1950 | Clarke 1866"
     },
     "coordinateuncertaintyinmeters": {
+        "domain": "occurrence",
         "header": "coordinateUncertaintyInMeters",
         "label": "Uncertainty",
         "dataType": "number",
@@ -676,6 +756,7 @@
         "examples": "30 (reasonable lower limit on or after 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 100 (reasonable lower limit before 2000-05-01 of a GPS reading under good conditions if the actual precision was not recorded at the time) | 71 (uncertainty for a UTM coordinate having 100 meter precision and a known spatial reference system)"
     },
     "footprintwkt": {
+        "domain": "occurrence",
         "header": "footprintWKT",
         "label": "Footprint WKT",
         "dataType": "text",
@@ -685,6 +766,7 @@
         "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value."
     },
     "coordinateprecision": {
+        "domain": "occurrence",
         "header": "coordinatePrecision",
         "dataType": "number",
         "length": 0,
@@ -693,6 +775,7 @@
         "examples": "0.00001 (normal GPS limit for decimal degrees) | 0.000278 (nearest second) | 0.01667 (nearest minute) | 1.0 (nearest degree)"
     },
     "locationremarks": {
+        "domain": "occurrence",
         "header": "locationRemarks",
         "label": "Location Remarks",
         "dataType": "text",
@@ -702,6 +785,7 @@
         "examples": "under water since 2005"
     },
     "verbatimcoordinates": {
+        "domain": "occurrence",
         "header": "verbatimCoordinates",
         "label": "Verbatim Coordinates",
         "dataType": "string",
@@ -711,6 +795,7 @@
         "examples": "41 05 54S 121 05 34W | 17T 630000 4833400"
     },
     "verbatimcoordinatesystem": {
+        "domain": "occurrence",
         "header": "verbatimCoordinateSystem",
         "dataType": "string",
         "length": 255,
@@ -720,6 +805,7 @@
         "examples": "decimal degrees | degrees decimal minutes | degrees minutes seconds | UTM"
     },
     "georeferencedby": {
+        "domain": "occurrence",
         "header": "georeferencedBy",
         "label": "Georeferenced By",
         "dataType": "string",
@@ -730,6 +816,7 @@
         "examples": "Brad Millen (ROM) | Kristina Yamamoto | Janet Fang"
     },
     "georeferenceprotocol": {
+        "domain": "occurrence",
         "header": "georeferenceProtocol",
         "label": "Georeference Protocol",
         "dataType": "string",
@@ -740,6 +827,7 @@
         "examples": "Georeferencing Quick Reference Guide (Zermoglio et al. 2020, https://doi.org/10.35035/e09p-h128)"
     },
     "georeferencesources": {
+        "domain": "occurrence",
         "header": "georeferenceSources",
         "label": "Georeference Sources",
         "dataType": "string",
@@ -750,12 +838,14 @@
         "examples": "https://www.geonames.org/ | USGS 1:24000 Florence Montana Quad 1967 | Terrametrics 2008 on Google Earth | GeoLocate"
     },
     "georeferenceverificationstatus": {
+        "domain": "occurrence",
         "header": "georeferenceVerificationStatus",
         "label": "Georeference Verification Status",
         "dataType": "string",
         "length": 32
     },
     "georeferenceremarks": {
+        "domain": "occurrence",
         "header": "georeferenceRemarks",
         "label": "Georeference Remarks",
         "dataType": "string",
@@ -765,6 +855,7 @@
         "examples": "Assumed distance by road (Hwy. 101)"
     },
     "minimumelevationinmeters": {
+        "domain": "occurrence",
         "header": "minimumelEvationInMeters",
         "label": "Minimum Elevation (m)",
         "dataType": "number",
@@ -774,6 +865,7 @@
         "examples": "-100 | 802"
     },
     "maximumelevationinmeters": {
+        "domain": "occurrence",
         "header": "maximumelEvationInMeters",
         "label": "Maximum Elevation (m)",
         "dataType": "number",
@@ -783,6 +875,7 @@
         "examples": "1236"
     },
     "verbatimelevation": {
+        "domain": "occurrence",
         "header": "verbatimElevation",
         "label": "Verbatim Elevation",
         "dataType": "string",
@@ -792,6 +885,7 @@
         "examples": "100-200 m"
     },
     "minimumdepthinmeters": {
+        "domain": "occurrence",
         "header": "minimumDepthInMeters",
         "label": "Minimum Depth (m)",
         "dataType": "number",
@@ -801,6 +895,7 @@
         "examples": "0 | 100"
     },
     "maximumdepthinmeters": {
+        "domain": "occurrence",
         "header": "maximumDepthInMeters",
         "label": "Maximum Depth (m)",
         "dataType": "number",
@@ -810,6 +905,7 @@
         "examples": "200"
     },
     "verbatimdepth": {
+        "domain": "occurrence",
         "header": "verbatimDepth",
         "label": "Verbatim Depth",
         "dataType": "string",
@@ -819,6 +915,7 @@
         "examples": "100-200 m"
     },
     "disposition": {
+        "domain": "occurrence",
         "header": "disposition",
         "label": "Disposition",
         "dataType": "string",
@@ -829,11 +926,13 @@
         "examples": "in collection | missing | on loan | used up | destroyed | deaccessioned"
     },
     "storagelocation": {
+        "domain": "occurrence",
         "header": "storageLocation",
         "dataType": "string",
         "length": 100
     },
     "language": {
+        "domain": "occurrence",
         "header": "language",
         "label": "Language",
         "dataType": "string",
@@ -844,39 +943,46 @@
         "examples": "en (for English) | es (for Spanish)"
     },
     "processingstatus": {
+        "domain": "occurrence",
         "header": "processingStatus",
         "label": "Processing Status",
         "dataType": "string",
         "length": 45
     },
     "duplicatequantity": {
+        "domain": "occurrence",
         "header": "duplicateQuantity",
         "label": "Duplicate Quantity",
         "dataType": "number",
         "length": 10
     },
     "labelproject": {
+        "domain": "occurrence",
         "header": "labelProject",
         "label": "Label Project",
         "dataType": "string",
         "length": 250
     },
     "recordenteredby": {
+        "domain": "occurrence",
         "header": "recordEnteredBy",
         "dataType": "string",
         "length": 250
     },
     "guid": {
+        "domain": "occurrence",
         "header": "guid",
         "dataType": "string",
         "length": 45
     },
     "dateentered": {
+        "domain": "occurrence",
         "header": "dateEntered",
         "dataType": "date",
         "length": 0
     },
     "datelastmodified": {
+        "domain": "occurrence",
         "header": "dateLastModified",
         "dataType": "timestamp",
         "length": 0
