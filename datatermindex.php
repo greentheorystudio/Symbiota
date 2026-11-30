@@ -36,7 +36,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
             const TERM = '<?php echo $term; ?>';
         </script>
     </head>
-    <body>
+    <body class="full-window-mode">
         <a class="screen-reader-only" href="#mainContainer" tabindex="0">Skip to main content</a>
         <div id="mainContainer">
             <div ref="containerRef" class="fullscreen">
