@@ -65,13 +65,13 @@ const searchDataDownloader = {
                 requestOptions.mof = false;
             }
             if(requestOptions.type === 'csv' || requestOptions.type === 'media' || requestOptions.type === 'taxa'){
-                requestOptions.type = 'csv';
                 if(requestOptions.type === 'taxa'){
                     requestOptions.schema = requestOptions.type;
                 }
                 else if(requestOptions.type === 'media'){
                     requestOptions.schema = 'image';
                 }
+                requestOptions.type = 'csv';
                 requestOptions.output = null;
             }
             else{

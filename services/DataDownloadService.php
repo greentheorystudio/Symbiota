@@ -145,13 +145,13 @@ class DataDownloadService {
 
     public function initializeGPXDownloadFile($fileHandler): void
     {
-        FileSystemService::writeTextToFile($fileHandler, '<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ');
-        FileSystemService::writeTextToFile($fileHandler, 'xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="' . SanitizerService::getFullUrlPathPrefix() . '">');
+        FileSystemService::writeTextToFile($fileHandler, '<gpx xmlns="https://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ');
+        FileSystemService::writeTextToFile($fileHandler, 'xsi:schemaLocation="https://www.topografix.com/GPX/1/1 https://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="' . SanitizerService::getFullUrlPathPrefix() . '">');
     }
 
     public function initializeKMLDownloadFile($fileHandler): void
     {
-        FileSystemService::writeTextToFile($fileHandler, '<kml xmlns="http://www.opengis.net/kml/2.2">');
+        FileSystemService::writeTextToFile($fileHandler, '<kml xmlns="https://www.opengis.net/kml/2.2">');
         FileSystemService::writeTextToFile($fileHandler, '<Document>');
     }
 
@@ -266,7 +266,7 @@ class DataDownloadService {
             $contentType = $this->getContentTypeFromFileType($options['type']);
             if($contentType){
                 if($options['schema'] === 'image'){
-                    $this->processSearchMediaDownload($searchTermsArr, $options, $contentType);
+                    $this->processSearchMediaFlatFileDownload($searchTermsArr, $options, $contentType);
                 }
                 else{
                     $this->processSearchOccurrenceDownload($searchTermsArr, $options, $contentType);
@@ -285,13 +285,15 @@ class DataDownloadService {
         }
     }
 
-    public function processSearchMediaDownload($searchTermsArr, $options, $contentType): void
+    public function processSearchMediaFlatFileDownload($searchTermsArr, $options, $contentType): void
     {
         $imgidArr = array();
         $loadingCount = 250000;
         $loadingIndex = 0;
         $options['numRows'] = $loadingCount;
         $targetPath = FileSystemService::getTempDownloadUploadPath();
+        $outputFile = '';
+        $dataIncluded = false;
         do {
             $options['index'] = $loadingIndex;
             $newImgidArr = (new SearchService)->getSearchImgidArr($searchTermsArr, $options);
@@ -300,16 +302,59 @@ class DataDownloadService {
             $loadingIndex++;
         }
         while(!$imgidLoadingComplete);
-        if(count($imgidArr) > 0){
+        if($targetPath && count($imgidArr) > 0){
             $rareSpCollidAccessArr = (new Permissions)->getUserRareSpCollidAccessArr();
-            $sqlWhereCriteria = (new SearchService)->prepareOccurrenceWhereSql(['imgidArr' => $imgidArr]);
-            unset($imgidArr);
-            $sqlWhere = (new SearchService)->setWhereSql($sqlWhereCriteria, $options['schema']);
-            $sqlFrom = (new SearchService)->setFromSql($options['schema']);
-            $outputFile = (new DataArchiverService)->createMediaFile($rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options, false);
-            if($outputFile){
-                $this->streamDownload($contentType, $outputFile);
+            if($options['schema'] === 'dwc'){
+                $fieldData = DarwinCoreFieldDefinitionService::getImageArr();
+                $sqlSelectFields = $this->getDownloadSqlSelectFields($fieldData, $options['schema'], 'i');
             }
+            else{
+                $sqlSelectFields = (new Images)->getImageDownloadSqlFields();
+            }
+            $sqlFrom = (new SearchService)->setFromSql('image');
+            $mediaFieldData = $options['schema'] === 'dwc' ? DarwinCoreFieldDefinitionService::getMediaArr() : (new Media)->getMediaFields();
+            $mediaFieldData['sciname'] = ['header' => 'ScientificName'];
+            $fileName = $options['filename'] . '.' . $options['type'];
+            $outputFile = $targetPath . '/' . $fileName;
+            $fileHandler = FileSystemService::openFileHandler($outputFile);
+            $urlPathPrefix = SanitizerService::getFullUrlPathPrefix();
+            $this->initializeCSVDownloadFile($fileHandler, $mediaFieldData);
+            do {
+                $batchImgidArr = array_splice($imgidArr, 0, 50000);
+                if(count($batchImgidArr) > 0){
+                    $sqlWhereCriteria = (new SearchService)->prepareOccurrenceWhereSql(['imgidArr' => $batchImgidArr]);
+                    $sqlWhere = (new SearchService)->setWhereSql($sqlWhereCriteria, $options['schema']);
+                    $sql = 'SELECT DISTINCT ' . $sqlSelectFields . ', t.sciname ' . $sqlFrom . ' ' . $sqlWhere . ' ';
+                    //error_log($sql);
+                    if($result = $this->conn->query($sql,MYSQLI_USE_RESULT)){
+                        $fields = mysqli_fetch_fields($result);
+                        while($row = $result->fetch_assoc()){
+                            $rareSpReader = false;
+                            $localitySecurity = (int)$row['localitysecurity'] === 1;
+                            if($localitySecurity){
+                                $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
+                            }
+                            if(($localitySecurity && $rareSpReader) || !$localitySecurity){
+                                $dataIncluded = true;
+                                unset($row['collid'], $row['localitysecurity']);
+                                $row = $this->setMediaFileOutputData($fields, $row, $mediaFieldData, $urlPathPrefix);
+                                FileSystemService::writeRowToCsv($fileHandler, $row);
+                            }
+                        }
+                        $result->free();
+                    }
+
+                }
+            }
+            while(count($imgidArr) > 0);
+            FileSystemService::closeFileHandler($fileHandler);
+            if(!$dataIncluded){
+                FileSystemService::deleteFile($outputFile);
+                $outputFile = '';
+            }
+        }
+        if($outputFile){
+            $this->streamDownload($contentType, $outputFile);
         }
     }
 
@@ -517,12 +562,14 @@ class DataDownloadService {
         $returnArr = array();
         foreach($fields as $val){
             $name = $val->name;
-            $header = $fieldData[$name]['header'] ?: $name;
-            if($row[$name] && ($name === 'accessuri' || $name === 'thumbnailaccessuri' || $name === 'originalaccessuri') && str_starts_with($row[$name], '/')){
-                $returnArr[$header] = $urlPathPrefix . $row[$name];
-            }
-            else{
-                $returnArr[$header] = $row[$name];
+            if($name !== 'collid' && $name !== 'localitysecurity'){
+                $header = $fieldData[$name]['header'] ?: $name;
+                if($row[$name] && ($name === 'accessuri' || $name === 'thumbnailaccessuri' || $name === 'originalaccessuri') && str_starts_with($row[$name], '/')){
+                    $returnArr[$header] = $urlPathPrefix . $row[$name];
+                }
+                else{
+                    $returnArr[$header] = $row[$name];
+                }
             }
         }
         return $returnArr;
