@@ -586,6 +586,46 @@ class Images{
         return $retArr;
     }
 
+    public function getImageDownloadSqlFields(): string
+    {
+        $sqlArr = array(
+            'i.imgid AS mediaid',
+            'i.tid',
+            'i.occid',
+            'i.url AS accessuri',
+            'i.thumbnailurl AS thumbnailaccessuri',
+            'i.originalurl AS originalaccessuri',
+            'i.sourceurl',
+            '"" AS descriptivetranscripturi',
+            '"" AS title',
+            'i.photographer AS creator',
+            '"" AS type',
+            'i.format',
+            'i.caption',
+            'i.alttext',
+            'i.owner',
+            '"" AS furtherinformationurl',
+            '"" AS language',
+            '"" AS usageterms',
+            'i.copyright AS rights',
+            '"" AS bibliographiccitation',
+            '"" AS publisher',
+            '"" AS contributor',
+            'i.locality AS locationcreated',
+            'i.notes',
+            'i.anatomy',
+            '"" AS description',
+            'i.username',
+            'i.sourceidentifier',
+            'i.sortsequence',
+            'i.guid',
+            'i.initialtimestamp',
+            'o.collid',
+            'o.localitysecurity'
+        );
+        return implode(', ', $sqlArr);
+    }
+
     public function getImageFields(): array
     {
         return $this->fields;

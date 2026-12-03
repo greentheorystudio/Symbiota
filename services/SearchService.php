@@ -1152,6 +1152,11 @@ class SearchService {
                 'LEFT JOIN omcollections AS c ON o.collid = c.collid '.
                 'LEFT JOIN taxa AS t ON i.tid = t.tid ';
         }
+        elseif($schema === 'media'){
+            $returnStr = 'FROM media AS m LEFT JOIN omoccurrences AS o ON m.occid = o.occid '.
+                'LEFT JOIN omcollections AS c ON o.collid = c.collid '.
+                'LEFT JOIN taxa AS t ON m.tid = t.tid ';
+        }
         else{
             $returnStr = 'FROM omoccurrences AS o LEFT JOIN omcollections AS c ON o.collid = c.collid '.
                 'LEFT JOIN taxa AS t ON o.tid = t.TID ';
@@ -1187,7 +1192,7 @@ class SearchService {
         if($schema === 'image'){
             $fieldNameArr = array('i.imgid', 't.tid', 't.sciname', 'i.url', 'i.thumbnailurl', 'i.originalurl', 'i.caption',
                 'i.photographer', 'i.alttext', 'i.owner', 'i.sourceurl', 'i.referenceurl', 'i.copyright', 'i.rights', 'i.locality',
-                'i.notes', 'i.anatomy', 'i.dynamicproperties', 'i.sortsequence', 'o.occid', 'o.stateprovince', 'o.catalognumber',
+                'i.notes', 'i.anatomy', 'i.sortsequence', 'o.occid', 'o.stateprovince', 'o.catalognumber',
                 'o.localitysecurity');
         }
         elseif($schema === 'taxa'){

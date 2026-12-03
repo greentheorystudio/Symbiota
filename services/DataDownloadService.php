@@ -1,5 +1,7 @@
 <?php
 include_once(__DIR__ . '/../models/Collections.php');
+include_once(__DIR__ . '/../models/Images.php');
+include_once(__DIR__ . '/../models/Media.php');
 include_once(__DIR__ . '/../models/OccurrenceMeasurementsOrFacts.php');
 include_once(__DIR__ . '/../models/Occurrences.php');
 include_once(__DIR__ . '/../models/Permissions.php');
@@ -50,6 +52,33 @@ class DataDownloadService {
         return $returnVal;
     }
 
+    public function getCsvDownloadFileHeaders($fieldData): array
+    {
+        $returnArr = array();
+        foreach($fieldData as $field => $data){
+            $header = $data['header'] ?: $field;
+            $returnArr[] = $header;
+        }
+        return $returnArr;
+    }
+
+    public function getDownloadSqlSelectFields($fieldData, $schema, $alias): string
+    {
+        $returnStrArr = array();
+        if($schema === 'dwc'){
+            foreach($fieldData as $data){
+                $returnStrArr[] = $data['sql'];
+            }
+        }
+        else{
+            $returnStrArr = (new DbService)->getSqlFieldNameArrFromFieldData($fieldData, $alias);
+        }
+        $returnStrArr[] = 'o.occid';
+        $returnStrArr[] = 'o.collid';
+        $returnStrArr[] = 'o.localitysecurity';
+        return count($returnStrArr) > 0 ? implode(', ', $returnStrArr) : '';
+    }
+
     public function getMofFieldArrFromCollectionData($collectionData): array
     {
         $eventFieldArr = array();
@@ -83,16 +112,6 @@ class DataDownloadService {
         return [...$occurrenceFieldArr, ...$eventFieldArr, ...$locationFieldArr];
     }
 
-    public function getOccurrenceDownloadFileHeaders($fieldData): array
-    {
-        $returnArr = array();
-        foreach($fieldData as $field => $data){
-            $header = $data['header'] ?: $field;
-            $returnArr[] = $header;
-        }
-        return $returnArr;
-    }
-
     public function getOccurrenceDownloadSqlSelectFields($fieldData, $schema): string
     {
         $returnStrArr = array();
@@ -110,10 +129,10 @@ class DataDownloadService {
         return count($returnStrArr) > 0 ? implode(', ', $returnStrArr) : '';
     }
 
-    public function initializeCSVDownloadFile($fileHandler, $fieldData, $mofFieldArr): void
+    public function initializeCSVDownloadFile($fileHandler, $fieldData, $mofFieldArr = null): void
     {
-        $fileHeaderArr = $this->getOccurrenceDownloadFileHeaders($fieldData);
-        if(count($mofFieldArr) > 0){
+        $fileHeaderArr = $this->getCsvDownloadFileHeaders($fieldData);
+        if($mofFieldArr && count($mofFieldArr) > 0){
             $fileHeaderArr = [...$fileHeaderArr, ...$mofFieldArr];
         }
         FileSystemService::writeRowToCsv($fileHandler, $fileHeaderArr);
@@ -126,14 +145,92 @@ class DataDownloadService {
 
     public function initializeGPXDownloadFile($fileHandler): void
     {
-        FileSystemService::writeTextToFile($fileHandler, '<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ');
-        FileSystemService::writeTextToFile($fileHandler, 'xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="' . SanitizerService::getFullUrlPathPrefix() . '">');
+        FileSystemService::writeTextToFile($fileHandler, '<gpx xmlns="https://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ');
+        FileSystemService::writeTextToFile($fileHandler, 'xsi:schemaLocation="https://www.topografix.com/GPX/1/1 https://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="' . SanitizerService::getFullUrlPathPrefix() . '">');
     }
 
     public function initializeKMLDownloadFile($fileHandler): void
     {
-        FileSystemService::writeTextToFile($fileHandler, '<kml xmlns="http://www.opengis.net/kml/2.2">');
+        FileSystemService::writeTextToFile($fileHandler, '<kml xmlns="https://www.opengis.net/kml/2.2">');
         FileSystemService::writeTextToFile($fileHandler, '<Document>');
+    }
+
+    public function processArchiveMediaFile($occidArr, $options, $contentType): void
+    {
+        $outputFile = '';
+        $dataIncluded = false;
+        $targetPath = FileSystemService::getTempDownloadUploadPath();
+        if($targetPath && count($occidArr) > 0){
+            $rareSpCollidAccessArr = (new Permissions)->getUserRareSpCollidAccessArr();
+            if($options['schema'] === 'dwc'){
+                $imageFieldData = DarwinCoreFieldDefinitionService::getImageArr();
+                $imageSqlSelectFields = $this->getDownloadSqlSelectFields($imageFieldData, $options['schema'], 'i');
+            }
+            else{
+                $imageSqlSelectFields = (new Images)->getImageDownloadSqlFields();
+            }
+            $imageSqlFrom = (new SearchService)->setFromSql('image');
+            $mediaFieldData = $options['schema'] === 'dwc' ? DarwinCoreFieldDefinitionService::getMediaArr() : (new Media)->getMediaFields();
+            $mediaSqlFrom = (new SearchService)->setFromSql('media');
+            $mediaSqlSelectFields = $this->getDownloadSqlSelectFields($mediaFieldData, $options['schema'], 'm');
+            $fileName = $options['filename'] . '.' . $options['type'];
+            $outputFile = $targetPath . '/' . $fileName;
+            $fileHandler = FileSystemService::openFileHandler($outputFile);
+            $urlPathPrefix = SanitizerService::getFullUrlPathPrefix();
+            $this->initializeCSVDownloadFile($fileHandler, $mediaFieldData);
+            do {
+                $batchOccidArr = array_splice($occidArr, 0, 50000);
+                if(count($batchOccidArr) > 0){
+                    $sqlWhereCriteria = (new SearchService)->prepareOccurrenceWhereSql(['occidArr' => $batchOccidArr]);
+                    $sqlWhere = (new SearchService)->setWhereSql($sqlWhereCriteria, $options['schema']);
+                    $sql = 'SELECT DISTINCT ' . $imageSqlSelectFields . ' ' . $imageSqlFrom . ' ' . $sqlWhere . ' ';
+                    if($result = $this->conn->query($sql,MYSQLI_USE_RESULT)){
+                        $fields = mysqli_fetch_fields($result);
+                        while($row = $result->fetch_assoc()){
+                            $rareSpReader = false;
+                            $localitySecurity = (int)$row['localitysecurity'] === 1;
+                            if($localitySecurity){
+                                $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
+                            }
+                            if(($localitySecurity && $rareSpReader) || !$localitySecurity){
+                                $dataIncluded = true;
+                                unset($row['collid'], $row['localitysecurity']);
+                                $row = $this->setMediaFileOutputData($fields, $row, $mediaFieldData, $urlPathPrefix);
+                                FileSystemService::writeRowToCsv($fileHandler, $row);
+                            }
+                        }
+                        $result->free();
+                    }
+                    $sql = 'SELECT DISTINCT ' . $mediaSqlSelectFields . ' ' . $mediaSqlFrom . ' ' . $sqlWhere . ' ORDER BY c.collid ';
+                    if($result = $this->conn->query($sql,MYSQLI_USE_RESULT)){
+                        $fields = mysqli_fetch_fields($result);
+                        while($row = $result->fetch_assoc()){
+                            $rareSpReader = false;
+                            $localitySecurity = (int)$row['localitysecurity'] === 1;
+                            if($localitySecurity){
+                                $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
+                            }
+                            if(($localitySecurity && $rareSpReader) || !$localitySecurity){
+                                $dataIncluded = true;
+                                unset($row['collid'], $row['localitysecurity']);
+                                $row = $this->setMediaFileOutputData($fields, $row, $mediaFieldData, $urlPathPrefix);
+                                FileSystemService::writeRowToCsv($fileHandler, $row);
+                            }
+                        }
+                        $result->free();
+                    }
+                }
+            }
+            while(count($occidArr) > 0);
+            FileSystemService::closeFileHandler($fileHandler);
+            if(!$dataIncluded){
+                FileSystemService::deleteFile($outputFile);
+                $outputFile = '';
+            }
+        }
+        if($outputFile){
+            $this->streamDownload($contentType, $outputFile);
+        }
     }
 
     public function processCsvDownloadFromSql($sql, $filename): void
@@ -169,7 +266,7 @@ class DataDownloadService {
             $contentType = $this->getContentTypeFromFileType($options['type']);
             if($contentType){
                 if($options['schema'] === 'image'){
-                    $this->processSearchMediaDownload($searchTermsArr, $options, $contentType);
+                    $this->processSearchMediaFlatFileDownload($searchTermsArr, $options, $contentType);
                 }
                 else{
                     $this->processSearchOccurrenceDownload($searchTermsArr, $options, $contentType);
@@ -188,13 +285,15 @@ class DataDownloadService {
         }
     }
 
-    public function processSearchMediaDownload($searchTermsArr, $options, $contentType): void
+    public function processSearchMediaFlatFileDownload($searchTermsArr, $options, $contentType): void
     {
         $imgidArr = array();
         $loadingCount = 250000;
         $loadingIndex = 0;
         $options['numRows'] = $loadingCount;
         $targetPath = FileSystemService::getTempDownloadUploadPath();
+        $outputFile = '';
+        $dataIncluded = false;
         do {
             $options['index'] = $loadingIndex;
             $newImgidArr = (new SearchService)->getSearchImgidArr($searchTermsArr, $options);
@@ -203,16 +302,59 @@ class DataDownloadService {
             $loadingIndex++;
         }
         while(!$imgidLoadingComplete);
-        if(count($imgidArr) > 0){
+        if($targetPath && count($imgidArr) > 0){
             $rareSpCollidAccessArr = (new Permissions)->getUserRareSpCollidAccessArr();
-            $sqlWhereCriteria = (new SearchService)->prepareOccurrenceWhereSql(['imgidArr' => $imgidArr]);
-            unset($imgidArr);
-            $sqlWhere = (new SearchService)->setWhereSql($sqlWhereCriteria, $options['schema']);
-            $sqlFrom = (new SearchService)->setFromSql($options['schema']);
-            $outputFile = (new DataArchiverService)->createMediaFile($rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options, false);
-            if($outputFile){
-                $this->streamDownload($contentType, $outputFile);
+            if($options['schema'] === 'dwc'){
+                $fieldData = DarwinCoreFieldDefinitionService::getImageArr();
+                $sqlSelectFields = $this->getDownloadSqlSelectFields($fieldData, $options['schema'], 'i');
             }
+            else{
+                $sqlSelectFields = (new Images)->getImageDownloadSqlFields();
+            }
+            $sqlFrom = (new SearchService)->setFromSql('image');
+            $mediaFieldData = $options['schema'] === 'dwc' ? DarwinCoreFieldDefinitionService::getMediaArr() : (new Media)->getMediaFields();
+            $mediaFieldData['sciname'] = ['header' => 'ScientificName'];
+            $fileName = $options['filename'] . '.' . $options['type'];
+            $outputFile = $targetPath . '/' . $fileName;
+            $fileHandler = FileSystemService::openFileHandler($outputFile);
+            $urlPathPrefix = SanitizerService::getFullUrlPathPrefix();
+            $this->initializeCSVDownloadFile($fileHandler, $mediaFieldData);
+            do {
+                $batchImgidArr = array_splice($imgidArr, 0, 50000);
+                if(count($batchImgidArr) > 0){
+                    $sqlWhereCriteria = (new SearchService)->prepareOccurrenceWhereSql(['imgidArr' => $batchImgidArr]);
+                    $sqlWhere = (new SearchService)->setWhereSql($sqlWhereCriteria, $options['schema']);
+                    $sql = 'SELECT DISTINCT ' . $sqlSelectFields . ', t.sciname ' . $sqlFrom . ' ' . $sqlWhere . ' ';
+                    //error_log($sql);
+                    if($result = $this->conn->query($sql,MYSQLI_USE_RESULT)){
+                        $fields = mysqli_fetch_fields($result);
+                        while($row = $result->fetch_assoc()){
+                            $rareSpReader = false;
+                            $localitySecurity = (int)$row['localitysecurity'] === 1;
+                            if($localitySecurity){
+                                $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
+                            }
+                            if(($localitySecurity && $rareSpReader) || !$localitySecurity){
+                                $dataIncluded = true;
+                                unset($row['collid'], $row['localitysecurity']);
+                                $row = $this->setMediaFileOutputData($fields, $row, $mediaFieldData, $urlPathPrefix);
+                                FileSystemService::writeRowToCsv($fileHandler, $row);
+                            }
+                        }
+                        $result->free();
+                    }
+
+                }
+            }
+            while(count($imgidArr) > 0);
+            FileSystemService::closeFileHandler($fileHandler);
+            if(!$dataIncluded){
+                FileSystemService::deleteFile($outputFile);
+                $outputFile = '';
+            }
+        }
+        if($outputFile){
+            $this->streamDownload($contentType, $outputFile);
         }
     }
 
@@ -410,6 +552,24 @@ class DataDownloadService {
                     $value = $mofData['location'][$row['locationid']][$field];
                 }
                 $returnArr[$field] = $value;
+            }
+        }
+        return $returnArr;
+    }
+
+    public function setMediaFileOutputData($fields, $row, $fieldData, $urlPathPrefix): array
+    {
+        $returnArr = array();
+        foreach($fields as $val){
+            $name = $val->name;
+            if($name !== 'collid' && $name !== 'localitysecurity'){
+                $header = $fieldData[$name]['header'] ?: $name;
+                if($row[$name] && ($name === 'accessuri' || $name === 'thumbnailaccessuri' || $name === 'originalaccessuri') && str_starts_with($row[$name], '/')){
+                    $returnArr[$header] = $urlPathPrefix . $row[$name];
+                }
+                else{
+                    $returnArr[$header] = $row[$name];
+                }
             }
         }
         return $returnArr;
