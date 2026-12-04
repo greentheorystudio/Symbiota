@@ -41,13 +41,13 @@ const searchDownloadOptionsPopup = {
                             <div class="col-5">
                                 <div class="text-body1 text-bold">Data Extensions</div>
                             </div>
-                            <div class="col-7 column">
+                            <div class="col-7 column justify-start">
                                 <template v-if="selectedDownloadType === 'zip'">
-                                    <checkbox-input-element label="Include Determination Records" :value="includeDeterminations" @update:value="(value) => includeDeterminations = value"></checkbox-input-element>
-                                    <checkbox-input-element label="Include Genetic Records" :value="includeGenetic" @update:value="(value) => includeGenetic = value"></checkbox-input-element>
-                                    <checkbox-input-element label="Include Media Records" :value="includeMedia" @update:value="(value) => includeMedia = value"></checkbox-input-element>
+                                    <checkbox-input-element label="Determination Records" :value="includeDeterminations" @update:value="(value) => includeDeterminations = value"></checkbox-input-element>
+                                    <checkbox-input-element label="Genetic Records" :value="includeGenetic" @update:value="(value) => includeGenetic = value"></checkbox-input-element>
+                                    <checkbox-input-element label="Media Records" :value="includeMedia" @update:value="(value) => includeMedia = value"></checkbox-input-element>
                                 </template>
-                                <checkbox-input-element label="Include MoF Data" :value="includeMof" @update:value="(value) => includeMof = value"></checkbox-input-element>
+                                <checkbox-input-element label="MoF Data" :value="includeMof" @update:value="(value) => includeMof = value"></checkbox-input-element>
                             </div>
                         </div>
                     </template>

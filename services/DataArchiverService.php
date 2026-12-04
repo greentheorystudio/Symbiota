@@ -1,10 +1,9 @@
 <?php
 include_once(__DIR__ . '/../models/Collections.php');
 include_once(__DIR__ . '/../models/Configurations.php');
-include_once(__DIR__ . '/../models/Occurrences.php');
 include_once(__DIR__ . '/../models/Permissions.php');
-include_once(__DIR__ . '/../models/TaxonHierarchy.php');
 include_once(__DIR__ . '/DarwinCoreFieldDefinitionService.php');
+include_once(__DIR__ . '/DataDownloadService.php');
 include_once(__DIR__ . '/DbService.php');
 include_once(__DIR__ . '/FileSystemService.php');
 include_once(__DIR__ . '/SanitizerService.php');
@@ -24,277 +23,118 @@ class DataArchiverService {
         $this->conn->close();
     }
 
-    public function cleanMediaFileRow($row, $urlPathPrefix, $options): array
-    {
-        if(strncmp($row['identifier'], '/', 1) === 0) {
-            $row['identifier'] = $urlPathPrefix . $row['identifier'];
-        }
-        if(strncmp($row['accessuri'], '/', 1) === 0) {
-            $row['accessuri'] = $urlPathPrefix . $row['accessuri'];
-        }
-        if($row['thumbnailaccessuri'] && strncmp($row['thumbnailaccessuri'], '/', 1) === 0) {
-            $row['thumbnailaccessuri'] = $urlPathPrefix . $row['thumbnailaccessuri'];
-        }
-        if($row['goodqualityaccessuri'] && strncmp($row['goodqualityaccessuri'], '/', 1) === 0) {
-            $row['goodqualityaccessuri'] = $urlPathPrefix . $row['goodqualityaccessuri'];
-        }
-        if($options['schema'] !== 'backup'){
-            if($row['rights'] && strncasecmp($row['rights'], 'http://creativecommons.org', 26) === 0){
-                $row['webstatement'] = $row['rights'];
-                $row['rights'] = '';
-                if(!$row['usageterms']){
-                    if($row['webstatement'] === 'http://creativecommons.org/publicdomain/zero/1.0/'){
-                        $row['usageterms'] = 'CC0 1.0 (Public-domain)';
-                    }
-                    elseif($row['webstatement'] === 'http://creativecommons.org/licenses/by/3.0/'){
-                        $row['usageterms'] = 'CC BY (Attribution)';
-                    }
-                    elseif($row['webstatement'] === 'http://creativecommons.org/licenses/by-sa/3.0/'){
-                        $row['usageterms'] = 'CC BY-SA (Attribution-ShareAlike)';
-                    }
-                    elseif($row['webstatement'] === 'http://creativecommons.org/licenses/by-nc/3.0/'){
-                        $row['usageterms'] = 'CC BY-NC (Attribution-Non-Commercial)';
-                    }
-                    elseif($row['webstatement'] === 'http://creativecommons.org/licenses/by-nc-sa/3.0/'){
-                        $row['usageterms'] = 'CC BY-NC-SA (Attribution-NonCommercial-ShareAlike)';
-                    }
-                }
-            }
-            if(!$row['usageterms']) {
-                $row['usageterms'] = 'CC BY-NC-SA (Attribution-NonCommercial-ShareAlike)';
-            }
-        }
-        $row['associatedspecimenreference'] = ((array_key_exists('occid', $row) && $row['occid']) ? ($urlPathPrefix . '/collections/individual/index.php?occid=' . $row['occid']) : '');
-        if(!$row['format']){
-            if(stripos($row['accessuri'], '.jpg') !== false || stripos($row['accessuri'], '.jpeg') !== false){
-                $row['format'] = 'image/jpeg';
-            }
-            elseif(stripos($row['accessuri'], '.png') !== false){
-                $row['format'] = 'image/png';
-            }
-            elseif(stripos($row['accessuri'], '.zc') !== false){
-                $row['format'] = 'application/zc';
-            }
-            elseif(stripos($row['accessuri'], '.mp4') !== false){
-                $row['format'] = 'video/mp4';
-            }
-            elseif(stripos($row['accessuri'], '.webm') !== false){
-                $row['format'] = 'video/webm';
-            }
-            elseif(stripos($row['accessuri'], '.ogg') !== false){
-                $row['format'] = 'video/ogg';
-            }
-            elseif(stripos($row['accessuri'], '.wav') !== false){
-                $row['format'] = 'audio/wav';
-            }
-            elseif(stripos($row['accessuri'], '.mp3') !== false){
-                $row['format'] = 'audio/mpeg';
-            }
-            else{
-                $row['format'] = '';
-            }
-        }
-        if(!$row['type']){
-            if($row['format'] === 'image/jpeg' || $row['format'] === 'image/png'){
-                $row['type'] = 'StillImage';
-            }
-            elseif($row['format'] === 'application/zc'){
-                $row['type'] = 'Zipkey';
-            }
-            elseif($row['format'] === 'video/mp4' || $row['format'] === 'video/webm' || $row['format'] === 'video/ogg'){
-                $row['type'] = 'MovingImage';
-            }
-            elseif($row['format'] === 'audio/wav' || $row['format'] === 'audio/mpeg'){
-                $row['type'] = 'Sound';
-            }
-            else{
-                $row['type'] = '';
-            }
-        }
-        $row['metadatalanguage'] = 'en';
-        return $row;
-    }
-
-    public function createDeterminationFile($rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options): ?bool
-    {
-        $outputFilename = 'identifications.csv';
-        $dataIncluded = false;
-        $outputPath = $targetPath . '/' . $outputFilename;
-        $fileHandler = FileSystemService::openFileHandler($outputPath);
-        if($fileHandler){
-            $determinationFieldData = DarwinCoreFieldDefinitionService::getDeterminationArr();
-            FileSystemService::writeRowToCsv($fileHandler, $this->getDataFileHeaders($determinationFieldData));
-            $sql = 'SELECT DISTINCT o.collid,' . $this->getDataFileSqlSelect($determinationFieldData) . ',o.localitysecurity ';
-            $sql .= $sqlFrom . 'LEFT JOIN omoccurdeterminations AS d ON o.occid = d.occid ' . $sqlWhere . ' AND d.occid IS NOT NULL ORDER BY c.collid ';
-            if($result = $this->conn->query($sql,MYSQLI_USE_RESULT)){
-                while($row = $result->fetch_assoc()){
-                    $rareSpReader = false;
-                    $localitySecurity = (int)$row['localitysecurity'] === 1;
-                    if($localitySecurity){
-                        $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
-                    }
-                    if(($localitySecurity && $rareSpReader) || !$localitySecurity || !$options['spatial']){
-                        unset($row['localitysecurity'], $row['collid']);
-                        FileSystemService::writeRowToCsv($fileHandler, $row);
-                        $dataIncluded = true;
-                    }
-                }
-                $result->free();
-            }
-            FileSystemService::closeFileHandler($fileHandler);
-        }
-        if(!$dataIncluded){
-            FileSystemService::deleteFile($outputPath, true);
-            $outputPath = '';
-        }
-        return $outputPath;
-    }
-
-    public function createDataArchive($collidArr, $searchTermsArr, $options): string
+    public function createDataArchive($idArr, $options): string
     {
         $archiveFilePath = '';
-        $determinationFilePath = '';
-        $mediaFilePath = '';
-        $mofFilePath = '';
-        $metaFilePath = '';
-        $emlFilePath = '';
+        $dataFilepathArr = array(
+            'occurrence' => array('filepath' => null, 'fields' => array()),
+            'event' => array('filepath' => null, 'fields' => array()),
+            'location' => array('filepath' => null, 'fields' => array()),
+            'determination' => array('filepath' => null, 'fields' => array()),
+            'media' => array('filepath' => null, 'fields' => array()),
+            'genetic' => array('filepath' => null, 'fields' => array()),
+            'occurrence-mof' => array('filepath' => null, 'fields' => array()),
+            'event-mof' => array('filepath' => null, 'fields' => array()),
+            'location-mof' => array('filepath' => null, 'fields' => array())
+        );
         $targetPath = FileSystemService::getTempDownloadUploadPath();
-        $rareSpCollidAccessArr = (new Permissions)->getUserRareSpCollidAccessArr();
-        $archiveFilename = $options['filename'] . '.zip';
-        $sqlWhereCriteria = (new SearchService)->prepareOccurrenceWhereSql($searchTermsArr);
-        $sqlWhere = (new SearchService)->setWhereSql($sqlWhereCriteria, $options['schema']);
-        $sqlFrom = (new SearchService)->setFromSql($options['schema']);
-        $occurrenceFileData = $this->createOccurrenceFile($rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options, true);
-        $occurrenceFilePath = $occurrenceFileData['outputPath'];
-        if($occurrenceFilePath){
-            $collectionData = $occurrenceFileData['collectionData'];
+        $urlPathPrefix = SanitizerService::getFullUrlPathPrefix();
+        if($targetPath && (count($idArr['occid']) > 0 || count($idArr['eventid']) > 0 || count($idArr['locationid']) > 0)){
+            $collectionData = (new Collections)->getCollectionDataFromCollidArr($idArr['collid']);
+            $rareSpCollidAccessArr = (new Permissions)->getUserRareSpCollidAccessArr();
+            $archiveFilename = $options['filename'] . '.zip';
             $archiveFilePath = $targetPath . '/' . $archiveFilename;
             $zipArchive = FileSystemService::initializeNewZipArchive();
             if(FileSystemService::createNewZipArchive($zipArchive, $archiveFilePath)){
-                FileSystemService::addFileToZipArchive($zipArchive, $occurrenceFilePath);
-                if($options['identifications']) {
-                    $determinationFilePath = $this->createDeterminationFile($rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options);
-                    if($determinationFilePath){
-                        FileSystemService::addFileToZipArchive($zipArchive, $determinationFilePath);
+                if(count($idArr['occid']) > 0){
+                    $data = (new DataDownloadService)->writeArchiveOccurrenceFile($targetPath, $collectionData, $urlPathPrefix, $rareSpCollidAccessArr, $idArr['occid'], $options);
+                    if($data['filepath']){
+                        $dataFilepathArr['occurrence']['filepath'] = $data['filepath'];
+                        $dataFilepathArr['occurrence']['fields'] = $data['fields'];
+                        FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['occurrence']['filepath']);
+                    }
+                    if($options['media']){
+                        $data = (new DataDownloadService)->writeArchiveMediaFile($targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
+                        if($data['filepath']){
+                            $dataFilepathArr['media']['filepath'] = $data['filepath'];
+                            $dataFilepathArr['media']['fields'] = $data['fields'];
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['media']['filepath']);
+                        }
+                    }
+                    if($options['identifications']){
+                        $data = (new DataDownloadService)->writeArchiveDeterminationFile($targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
+                        if($data['filepath']){
+                            $dataFilepathArr['determination']['filepath'] = $data['filepath'];
+                            $dataFilepathArr['determination']['fields'] = $data['fields'];
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['determination']['filepath']);
+                        }
+                    }
+                    if($options['genetic']){
+                        $data = (new DataDownloadService)->writeArchiveGeneticFile($targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
+                        if($data['filepath']){
+                            $dataFilepathArr['genetic']['filepath'] = $data['filepath'];
+                            $dataFilepathArr['genetic']['fields'] = $data['fields'];
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['genetic']['filepath']);
+                        }
+                    }
+                    if($options['mof']){
+                        $data = (new DataDownloadService)->writeArchiveMofFile('occurrence', $targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
+                        if($data['filepath']){
+                            $dataFilepathArr['occurrence-mof']['filepath'] = $data['filepath'];
+                            $dataFilepathArr['occurrence-mof']['fields'] = $data['fields'];
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['occurrence-mof']['filepath']);
+                        }
                     }
                 }
-                if($options['media']){
-                    $mediaFilePath = $this->createMediaFile($rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options, true);
-                    if($mediaFilePath){
-                        FileSystemService::addFileToZipArchive($zipArchive, $mediaFilePath);
+                if(count($idArr['eventid']) > 0){
+                    $data = (new DataDownloadService)->writeArchiveEventsFile($targetPath, $rareSpCollidAccessArr, $idArr['eventid'], $options);
+                    if($data['filepath']){
+                        $dataFilepathArr['event']['filepath'] = $data['filepath'];
+                        $dataFilepathArr['event']['fields'] = $data['fields'];
+                        FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['event']['filepath']);
+                    }
+                    if($options['mof']){
+                        $data = (new DataDownloadService)->writeArchiveMofFile('event', $targetPath, $idArr['eventid'], $options, $rareSpCollidAccessArr);
+                        if($data['filepath']){
+                            $dataFilepathArr['event-mof']['filepath'] = $data['filepath'];
+                            $dataFilepathArr['event-mof']['fields'] = $data['fields'];
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['event-mof']['filepath']);
+                        }
                     }
                 }
-                if($options['mof']){
-                    $mofFilePath = $this->createMofFile($collectionData, $rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options);
-                    if($mofFilePath){
-                        FileSystemService::addFileToZipArchive($zipArchive, $mofFilePath);
+                if(count($idArr['locationid']) > 0){
+                    $data = (new DataDownloadService)->writeArchiveLocationsFile($targetPath, $rareSpCollidAccessArr, $idArr['locationid'], $options);
+                    if($data['filepath']){
+                        $dataFilepathArr['location']['filepath'] = $data['filepath'];
+                        $dataFilepathArr['location']['fields'] = $data['fields'];
+                        FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['location']['filepath']);
+                    }
+                    if($options['mof']){
+                        $data = (new DataDownloadService)->writeArchiveMofFile('location', $targetPath, $idArr['locationid'], $options, $rareSpCollidAccessArr);
+                        if($data['filepath']){
+                            $dataFilepathArr['location-mof']['filepath'] = $data['filepath'];
+                            $dataFilepathArr['location-mof']['fields'] = $data['fields'];
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['location-mof']['filepath']);
+                        }
                     }
                 }
-                if($options['schema'] === 'dwc'){
-                    $metaFilePath = $this->createMetaFile($targetPath, $options);
-                    if($metaFilePath){
-                        FileSystemService::addFileToZipArchive($zipArchive, $metaFilePath);
-                    }
-                    $emlFilePath = $this->createMetadataFile($targetPath, $collectionData);
-                    if($emlFilePath){
-                        FileSystemService::addFileToZipArchive($zipArchive, $emlFilePath);
-                    }
+                $metaFilePath = $this->createMetaFile($targetPath, $urlPathPrefix, $dataFilepathArr, $options);
+                if($metaFilePath){
+                    FileSystemService::addFileToZipArchive($zipArchive, $metaFilePath);
                 }
+                /*$metadataFilePath = $this->createMetadataFile($targetPath, $collectionData);
+                if($metadataFilePath){
+                    FileSystemService::addFileToZipArchive($zipArchive, $metadataFilePath);
+                }*/
                 FileSystemService::closeZipArchive($zipArchive);
-                FileSystemService::deleteFile($occurrenceFilePath);
-                if($determinationFilePath) {
-                    FileSystemService::deleteFile($determinationFilePath);
-                }
-                if($mediaFilePath) {
-                    FileSystemService::deleteFile($mediaFilePath);
-                }
-                if($mofFilePath) {
-                    FileSystemService::deleteFile($mofFilePath);
-                }
-                if($metaFilePath) {
-                    FileSystemService::deleteFile($metaFilePath);
-                }
-                if($emlFilePath) {
-                    FileSystemService::deleteFile($emlFilePath);
+                foreach($dataFilepathArr as $path){
+                    if($path['filepath']){
+                        FileSystemService::deleteFile($path['filepath']);
+                    }
                 }
             }
         }
         return $archiveFilePath;
-    }
-
-    public function createMediaFile($rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options, $archiveFile): string
-    {
-        $outputPath = '';
-        $outputFilename = '';
-        $dataIncluded = false;
-        if($archiveFile){
-            $outputFilename = 'multimedia.csv';
-        }
-        elseif(array_key_exists('filename', $options) && $options['filename']){
-            $outputFilename = $options['filename'] . '.csv';
-        }
-        if($outputFilename){
-            $outputPath = $targetPath . '/' . $outputFilename;
-            $fileHandler = FileSystemService::openFileHandler($outputPath);
-            if($fileHandler){
-                $imageFieldData = DarwinCoreFieldDefinitionService::getImageArr();
-                if(!$archiveFile){
-                    $imageFieldData['coreid']['sql'] = 'i.imgid AS coreid';
-                }
-                $urlPathPrefix = SanitizerService::getFullUrlPathPrefix();
-                FileSystemService::writeRowToCsv($fileHandler, $this->getDataFileHeaders($imageFieldData));
-                $imageSql = 'SELECT DISTINCT o.collid,' . $this->getDataFileSqlSelect($imageFieldData) . ',o.localitysecurity ';
-                if($archiveFile){
-                    $imageSql .= $sqlFrom . 'LEFT JOIN images AS i ON o.occid = i.occid ' . $sqlWhere . ' AND i.occid IS NOT NULL ORDER BY c.collid ';
-                }
-                else{
-                    $imageSql .= $sqlFrom . $sqlWhere . ' ';
-                }
-                if($result = $this->conn->query($imageSql,MYSQLI_USE_RESULT)){
-                    while($row = $result->fetch_assoc()){
-                        $rareSpReader = false;
-                        $localitySecurity = (int)$row['localitysecurity'] === 1;
-                        if($localitySecurity){
-                            $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
-                        }
-                        if(($localitySecurity && $rareSpReader) || !$localitySecurity){
-                            $row = $this->cleanMediaFileRow($row, $urlPathPrefix, $options);
-                            unset($row['localitysecurity'], $row['collid']);
-                            FileSystemService::writeRowToCsv($fileHandler, $row);
-                            $dataIncluded = true;
-                        }
-                    }
-                    $result->free();
-                }
-                if($options['schema'] !== 'image'){
-                    $mediaFieldData = DarwinCoreFieldDefinitionService::getMediaArr();
-                    $mediaSql = 'SELECT DISTINCT o.collid,' . $this->getDataFileSqlSelect($mediaFieldData) . ',o.localitysecurity ';
-                    $mediaSql .= $sqlFrom . 'LEFT JOIN media AS m ON o.occid = m.occid ' . $sqlWhere . ' AND m.occid IS NOT NULL ORDER BY c.collid ';
-                    if($result = $this->conn->query($mediaSql,MYSQLI_USE_RESULT)){
-                        while($row = $result->fetch_assoc()){
-                            $rareSpReader = false;
-                            $localitySecurity = (int)$row['localitysecurity'] === 1;
-                            if($localitySecurity){
-                                $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
-                            }
-                            if(($localitySecurity && $rareSpReader) || !$localitySecurity){
-                                $row = $this->cleanMediaFileRow($row, $urlPathPrefix, $options);
-                                unset($row['localitysecurity'], $row['collid']);
-                                FileSystemService::writeRowToCsv($fileHandler, $row);
-                                $dataIncluded = true;
-                            }
-                        }
-                        $result->free();
-                    }
-                }
-                FileSystemService::closeFileHandler($fileHandler);
-            }
-            if(!$dataIncluded){
-                FileSystemService::deleteFile($outputPath, true);
-                $outputPath = '';
-            }
-        }
-        return $outputPath;
     }
 
     public function createMetadataFile($targetPath, $collectionData): string
@@ -307,298 +147,46 @@ class DataArchiverService {
         return $outputPath;
     }
 
-    public function createMetaFile($targetPath, $options): string
+    public function createMetaFile($targetPath, $urlPathPrefix, $filepathArr, $options): string
     {
         $outputFilename = 'meta.xml';
         $outputPath = $targetPath . '/' . $outputFilename;
-        $occurrenceFieldData = DarwinCoreFieldDefinitionService::getOccurrenceArr($options['schema']);
-        $determinationFieldData = DarwinCoreFieldDefinitionService::getDeterminationArr();
-        $imageFieldData = DarwinCoreFieldDefinitionService::getImageArr();
-        $mofFieldData = DarwinCoreFieldDefinitionService::getMeasurementOrFactArr('occurrence');
         $newDoc = FileSystemService::initializeNewDomDocument();
         $newDoc->formatOutput = true;
         $rootElem = $newDoc->createElement('archive');
         $rootElem->setAttribute('metadata', 'metadata.xml');
         $rootElem->setAttribute('xmlns', 'http://rs.tdwg.org/dwc/text/');
-        $rootElem->setAttribute('xmlns:xsi', 'http://www.w3.org/2001/XMLSchema-instance');
-        $rootElem->setAttribute('xsi:schemaLocation', 'http://rs.tdwg.org/dwc/text/   http://rs.tdwg.org/dwc/text/tdwg_dwc_text.xsd');
+        $rootElem->setAttribute('metadata', 'metadata.xml');
         $newDoc->appendChild($rootElem);
-        $coreElem = $newDoc->createElement('core');
-        $coreElem->setAttribute('dateFormat', 'YYYY-MM-DD');
-        $coreElem->setAttribute('encoding', 'UTF-8');
-        $coreElem->setAttribute('fieldsTerminatedBy', ',');
-        $coreElem->setAttribute('linesTerminatedBy', '\n');
-        $coreElem->setAttribute('fieldsEnclosedBy', '"');
-        $coreElem->setAttribute('ignoreHeaderLines', '1');
-        $coreElem->setAttribute('rowType', 'http://rs.tdwg.org/dwc/terms/Occurrence');
-        $filesElem = $newDoc->createElement('files');
-        $filesElem->appendChild($newDoc->createElement('location', 'occurrences.csv'));
-        $coreElem->appendChild($filesElem);
-        $idElem = $newDoc->createElement('id');
-        $idElem->setAttribute('index', '0');
-        $coreElem->appendChild($idElem);
-        $occCnt = 1;
-        foreach($occurrenceFieldData as $data) {
-            $fieldElem = $newDoc->createElement('field');
-            $fieldElem->setAttribute('index', $occCnt);
-            $fieldElem->setAttribute('term', $data['definition']);
-            $coreElem->appendChild($fieldElem);
-            $occCnt++;
+        if($filepathArr['event']['filepath']){
+            $this->setMetaFileCoreData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/Event', 'events.csv', $filepathArr['event']['fields'], $options, $urlPathPrefix);
         }
-        $rootElem->appendChild($coreElem);
-        if($options['identifications']) {
-            $extElem1 = $newDoc->createElement('extension');
-            $extElem1->setAttribute('encoding', 'UTF-8');
-            $extElem1->setAttribute('fieldsTerminatedBy', ',');
-            $extElem1->setAttribute('linesTerminatedBy', '\n');
-            $extElem1->setAttribute('fieldsEnclosedBy', '"');
-            $extElem1->setAttribute('ignoreHeaderLines', '1');
-            $extElem1->setAttribute('rowType', 'http://rs.tdwg.org/dwc/terms/Identification');
-            $filesElem1 = $newDoc->createElement('files');
-            $filesElem1->appendChild($newDoc->createElement('location', 'identifications.csv'));
-            $extElem1->appendChild($filesElem1);
-            $coreIdElem1 = $newDoc->createElement('coreid');
-            $coreIdElem1->setAttribute('index', '0');
-            $extElem1->appendChild($coreIdElem1);
-            $detCnt = 1;
-            foreach($determinationFieldData as $data) {
-                $fieldElem = $newDoc->createElement('field');
-                $fieldElem->setAttribute('index', $detCnt);
-                $fieldElem->setAttribute('term', $data['definition']);
-                $extElem1->appendChild($fieldElem);
-                $detCnt++;
-            }
-            $rootElem->appendChild($extElem1);
+        if($filepathArr['location']['filepath']){
+            $this->setMetaFileCoreData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/Location', 'locations.csv', $filepathArr['location']['fields'], $options, $urlPathPrefix);
         }
-        if($options['media']) {
-            $extElem2 = $newDoc->createElement('extension');
-            $extElem2->setAttribute('encoding', 'UTF-8');
-            $extElem2->setAttribute('fieldsTerminatedBy', ',');
-            $extElem2->setAttribute('linesTerminatedBy', '\n');
-            $extElem2->setAttribute('fieldsEnclosedBy', '"');
-            $extElem2->setAttribute('ignoreHeaderLines', '1');
-            $extElem2->setAttribute('rowType', 'http://rs.tdwg.org/ac/terms/Multimedia');
-            $filesElem2 = $newDoc->createElement('files');
-            $filesElem2->appendChild($newDoc->createElement('location', 'multimedia.csv'));
-            $extElem2->appendChild($filesElem2);
-            $coreIdElem2 = $newDoc->createElement('coreid');
-            $coreIdElem2->setAttribute('index', '0');
-            $extElem2->appendChild($coreIdElem2);
-            $imgCnt = 1;
-            foreach($imageFieldData as $data) {
-                $fieldElem = $newDoc->createElement('field');
-                $fieldElem->setAttribute('index', $imgCnt);
-                $fieldElem->setAttribute('term', $data['definition']);
-                $extElem2->appendChild($fieldElem);
-                $imgCnt++;
-            }
-            $rootElem->appendChild($extElem2);
+        if($filepathArr['occurrence']['filepath']){
+            $this->setMetaFileCoreData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/Occurrence', 'occurrences.csv', $filepathArr['occurrence']['fields'], $options, $urlPathPrefix);
         }
-        if($options['mof']) {
-            $extElem3 = $newDoc->createElement('extension');
-            $extElem3->setAttribute('encoding', 'UTF-8');
-            $extElem3->setAttribute('fieldsTerminatedBy', ',');
-            $extElem3->setAttribute('linesTerminatedBy', '\n');
-            $extElem3->setAttribute('fieldsEnclosedBy', '"');
-            $extElem3->setAttribute('ignoreHeaderLines', '1');
-            $extElem3->setAttribute('rowType', 'http://rs.iobis.org/obis/terms/ExtendedMeasurementOrFact');
-            $filesElem3 = $newDoc->createElement('files');
-            $filesElem3->appendChild($newDoc->createElement('location', 'measurementOrFact.csv'));
-            $extElem3->appendChild($filesElem3);
-            $coreIdElem3 = $newDoc->createElement('coreid');
-            $coreIdElem3->setAttribute('index', '0');
-            $extElem3->appendChild($coreIdElem3);
-            $mofCnt = 1;
-            foreach($mofFieldData as $data) {
-                $fieldElem = $newDoc->createElement('field');
-                $fieldElem->setAttribute('index', $mofCnt);
-                $fieldElem->setAttribute('term', $data['definition']);
-                $extElem3->appendChild($fieldElem);
-                $mofCnt++;
-            }
-            $rootElem->appendChild($extElem3);
+        if($filepathArr['genetic']['filepath']) {
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.gbif.org/terms/1.0/DNADerivedData', 'dnaderiveddata.csv', $filepathArr['genetic']['fields'], $options, $urlPathPrefix);
+        }
+        if($filepathArr['determination']['filepath']) {
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/Identification', 'identifications.csv', $filepathArr['determination']['fields'], $options, $urlPathPrefix);
+        }
+        if($filepathArr['media']['filepath']) {
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'https://www.dublincore.org/specifications/dublin-core/dcmi-terms', 'multimedia.csv', $filepathArr['media']['fields'], $options, $urlPathPrefix);
+        }
+        if($filepathArr['event-mof']['filepath']) {
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/MeasurementOrFact', 'event-measurementorfact.csv', $filepathArr['event-mof']['fields'], $options, $urlPathPrefix);
+        }
+        if($filepathArr['location-mof']['filepath']) {
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/MeasurementOrFact', 'location-measurementorfact.csv', $filepathArr['location-mof']['fields'], $options, $urlPathPrefix);
+        }
+        if($filepathArr['occurrence-mof']['filepath']) {
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/MeasurementOrFact', 'occurrence-measurementorfact.csv', $filepathArr['occurrence-mof']['fields'], $options, $urlPathPrefix);
         }
         FileSystemService::saveDomDocument($newDoc, $outputPath);
         return $outputPath;
-    }
-
-    public function createMofFile($collectionData, $rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options): string
-    {
-        $outputFilename = 'measurementOrFact.csv';
-        $dataIncluded = false;
-        $outputPath = $targetPath . '/' . $outputFilename;
-        $fileHandler = FileSystemService::openFileHandler($outputPath);
-        if($fileHandler){
-            $mofFieldDefData = DarwinCoreFieldDefinitionService::getMeasurementOrFactArr('occurrence');
-            FileSystemService::writeRowToCsv($fileHandler, $this->getDataFileHeaders($mofFieldDefData));
-            $sql = 'SELECT DISTINCT o.collid,' . $this->getDataFileSqlSelect($mofFieldDefData) . ',o.localitysecurity ';
-            $occSql = $sql . $sqlFrom . 'LEFT JOIN ommofextension AS m ON o.occid = m.occid ' . $sqlWhere . ' AND m.occid IS NOT NULL ORDER BY c.collid ';
-            if($result = $this->conn->query($occSql,MYSQLI_USE_RESULT)){
-                while($row = $result->fetch_assoc()){
-                    $rareSpReader = false;
-                    $localitySecurity = (int)$row['localitysecurity'] === 1;
-                    if($localitySecurity){
-                        $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
-                    }
-                    if(($localitySecurity && $rareSpReader) || !$localitySecurity){
-                        if(array_key_exists($row['measurementtype'], $collectionData[$row['collid']]['configuredData']['occurrenceMofExtension']['dataFields'])){
-                            $mofFieldData = $collectionData[$row['collid']]['configuredData']['occurrenceMofExtension']['dataFields'][$row['measurementtype']];
-                            $row['measurementunit'] = (array_key_exists('measurementUnit', $mofFieldData) && $mofFieldData['measurementUnit'] !== '') ? $mofFieldData['measurementUnit'] : '';
-                            $row['measurementaccuracy'] = (array_key_exists('measurementAccuracy', $mofFieldData) && $mofFieldData['measurementAccuracy'] !== '') ? $mofFieldData['measurementAccuracy'] : '';
-                            $row['measurementmethod'] = (array_key_exists('measurementMethod', $mofFieldData) && $mofFieldData['measurementMethod'] !== '') ? $mofFieldData['measurementMethod'] : '';
-                            $row['measurementremarks'] = (array_key_exists('label', $mofFieldData) && $mofFieldData['label'] !== '') ? $mofFieldData['label'] : '';
-                        }
-                        unset($row['localitysecurity'], $row['collid']);
-                        FileSystemService::writeRowToCsv($fileHandler, $row);
-                        $dataIncluded = true;
-                    }
-                }
-                $result->free();
-            }
-            $eventSql = $sql . $sqlFrom . 'LEFT JOIN ommofextension AS m ON o.eventid = m.eventid ' . $sqlWhere . ' AND m.eventid IS NOT NULL ORDER BY c.collid ';
-            if($result = $this->conn->query($eventSql,MYSQLI_USE_RESULT)){
-                while($row = $result->fetch_assoc()){
-                    $rareSpReader = false;
-                    $dataIncluded = true;
-                    $localitySecurity = (int)$row['localitysecurity'] === 1;
-                    if($localitySecurity){
-                        $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
-                    }
-                    if(($localitySecurity && $rareSpReader) || !$localitySecurity){
-                        if(!array_key_exists($row['collid'], $collectionData)){
-                            $collectionData[$row['collid']] = (new Collections)->getCollectionInfoArr($row['collid']);
-                        }
-                        if(array_key_exists($row['measurementtype'], $collectionData[$row['collid']]['configuredData']['eventMofExtension']['dataFields'])){
-                            $mofFieldData = $collectionData[$row['collid']]['configuredData']['eventMofExtension']['dataFields'][$row['measurementtype']];
-                            $row['measurementunit'] = (array_key_exists('measurementUnit', $mofFieldData) && $mofFieldData['measurementUnit'] !== '') ? $mofFieldData['measurementUnit'] : '';
-                            $row['measurementaccuracy'] = (array_key_exists('measurementAccuracy', $mofFieldData) && $mofFieldData['measurementAccuracy'] !== '') ? $mofFieldData['measurementAccuracy'] : '';
-                            $row['measurementmethod'] = (array_key_exists('measurementMethod', $mofFieldData) && $mofFieldData['measurementMethod'] !== '') ? $mofFieldData['measurementMethod'] : '';
-                            $row['measurementremarks'] = (array_key_exists('label', $mofFieldData) && $mofFieldData['label'] !== '') ? $mofFieldData['label'] : '';
-                        }
-                        unset($row['localitysecurity'], $row['collid']);
-                        FileSystemService::writeRowToCsv($fileHandler, $row);
-                    }
-                }
-                $result->free();
-            }
-            FileSystemService::closeFileHandler($fileHandler);
-        }
-        if(!$dataIncluded){
-            FileSystemService::deleteFile($outputPath, true);
-            $outputPath = '';
-        }
-        return $outputPath;
-    }
-
-    public function createOccurrenceFile($rareSpCollidAccessArr, $sqlWhere, $sqlFrom, $targetPath, $options, $archiveFile): array
-    {
-        $returnArr = array();
-        $returnArr['outputPath'] = '';
-        $outputFilename = '';
-        $dataIncluded = false;
-        $returnArr['collectionData'] = array();
-        if($archiveFile){
-            $outputFilename = 'occurrences.csv';
-        }
-        elseif(array_key_exists('filename', $options) && $options['filename']){
-            $outputFilename = $options['filename'] . '.csv';
-        }
-        if($outputFilename){
-            $returnArr['outputPath'] = $targetPath . '/' . $outputFilename;
-            $fileHandler = FileSystemService::openFileHandler($returnArr['outputPath']);
-            if($fileHandler){
-                $occurrenceFieldData = DarwinCoreFieldDefinitionService::getOccurrenceArr();
-                $upperTaxonomyData = (new TaxonHierarchy)->getUpperTaxonomyData();
-                $urlPathPrefix = SanitizerService::getFullUrlPathPrefix();
-                FileSystemService::writeRowToCsv($fileHandler, $this->getDataFileHeaders($occurrenceFieldData));
-                $sql = 'SELECT DISTINCT o.occid,o.collid,' . $this->getDataFileSqlSelect($occurrenceFieldData) . ',o.localitysecurity ' . $sqlFrom . ' ' . $sqlWhere . ' ORDER BY c.collid ';
-                if($result = $this->conn->query($sql,MYSQLI_USE_RESULT)){
-                    while($row = $result->fetch_assoc()){
-                        $rareSpReader = false;
-                        $localitySecurity = (int)$row['localitysecurity'] === 1;
-                        if($localitySecurity){
-                            $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
-                        }
-                        if(($localitySecurity && $rareSpReader) || !$localitySecurity || !$options['spatial']){
-                            if(!array_key_exists($row['collid'], $returnArr['collectionData'])){
-                                $returnArr['collectionData'][$row['collid']] = (new Collections)->getCollectionInfoArr($row['collid']);
-                            }
-                            if($localitySecurity && !$rareSpReader){
-                                $row = (new Occurrences)->clearSensitiveOccurrenceData($row);
-                            }
-                            if($urlPathPrefix) {
-                                $row['t_references'] = $urlPathPrefix . '/collections/individual/index.php?occid=' . $row['occid'];
-                            }
-                            $managementType = $returnArr['collectionData'][$row['collid']]['managementtype'];
-                            if($managementType === 'Live Data' && array_key_exists('collectionid', $row) && !$row['collectionid']) {
-                                $row['collectionid'] = $returnArr['collectionData'][$row['collid']]['collectionguid'];
-                            }
-                            if($upperTaxonomyData){
-                                $lcSciName = $row['scientificname'] ? strtolower($row['scientificname']) : '';
-                                $famStr = isset($row['family']) ? strtolower($row['family']) : '';
-                                $ordStr = isset($upperTaxonomyData[$famStr]['o']) ? strtolower($upperTaxonomyData[$famStr]['o']) : '';
-                                if(!$ordStr){
-                                    $ordStr = $lcSciName;
-                                }
-                                $claStr = isset($upperTaxonomyData[$ordStr]['c']) ? strtolower($upperTaxonomyData[$ordStr]['c']) : '';
-                                if(!$claStr){
-                                    $claStr = isset($upperTaxonomyData[$lcSciName]['c']) ? strtolower($upperTaxonomyData[$lcSciName]['c']) : '';
-                                }
-                                $phyStr = isset($upperTaxonomyData[$claStr]['p']) ? strtolower($upperTaxonomyData[$claStr]['p']) : '';
-                                if(!$phyStr){
-                                    $phyStr = isset($upperTaxonomyData[$lcSciName]['p']) ? strtolower($upperTaxonomyData[$lcSciName]['p']) : '';
-                                }
-                                if($famStr && isset($upperTaxonomyData[$famStr]['o'])){
-                                    $row['t_order'] = $upperTaxonomyData[$famStr]['o'];
-                                }
-                                elseif($ordStr && $claStr){
-                                    $row['t_order'] = $row['scientificname'];
-                                }
-                                if($ordStr && isset($upperTaxonomyData[$ordStr]['c'])){
-                                    $row['t_class'] = $upperTaxonomyData[$ordStr]['c'];
-                                }
-                                if($claStr && isset($upperTaxonomyData[$claStr]['p'])){
-                                    $row['t_phylum'] = $upperTaxonomyData[$claStr]['p'];
-                                }
-                                if($phyStr && isset($upperTaxonomyData[$phyStr]['k'])){
-                                    $row['t_kingdom'] = $upperTaxonomyData[$phyStr]['k'];
-                                }
-                            }
-                            unset($row['occid'], $row['collid'], $row['localitysecurity']);
-                            FileSystemService::writeRowToCsv($fileHandler, $row);
-                            $dataIncluded = true;
-                        }
-                    }
-                    $result->free();
-                }
-                FileSystemService::closeFileHandler($fileHandler);
-            }
-            if(!$dataIncluded){
-                FileSystemService::deleteFile($returnArr['outputPath'], true);
-                $returnArr['outputPath'] = '';
-            }
-        }
-        return $returnArr;
-    }
-
-    public function getDataFileHeaders($fieldData): array
-    {
-        $returnArr = array();
-        if(is_array($fieldData) && count($fieldData) > 0){
-            foreach($fieldData as $data){
-                $returnArr[] = $data['label'];
-            }
-        }
-        return $returnArr;
-    }
-
-    public function getDataFileSqlSelect($fieldArr): string
-    {
-        $returnStrArr = array();
-        foreach($fieldArr as $data){
-            $returnStrArr[] = $data['sql'];
-        }
-        return implode(',', $returnStrArr);
     }
 
     public function getMetadataArr($collectionData): array
@@ -887,5 +475,75 @@ class DataArchiverService {
         $collectionData = array();
         $collectionData[$collid] = (new Collections)->getCollectionInfoArr($collid);
         return $this->getMetadataDomDoc($collectionData)->saveXML();
+    }
+
+    public function setMetaFileCoreData($xmlDoc, $rootElem, $xmlnsUri, $filename, $fieldData, $options, $urlPathPrefix): void
+    {
+        $coreElem = $xmlDoc->createElement('core');
+        $coreElem->setAttribute('encoding', 'UTF-8');
+        $coreElem->setAttribute('fieldsTerminatedBy', ',');
+        $coreElem->setAttribute('linesTerminatedBy', '\n');
+        $coreElem->setAttribute('fieldsEnclosedBy', '"');
+        $coreElem->setAttribute('ignoreHeaderLines', '1');
+        $coreElem->setAttribute('rowType', $xmlnsUri);
+        $filesElem = $xmlDoc->createElement('files');
+        $filesElem->appendChild($xmlDoc->createElement('location', $filename));
+        $coreElem->appendChild($filesElem);
+        $idElem = $xmlDoc->createElement('id');
+        $idElem->setAttribute('index', '0');
+        $coreElem->appendChild($idElem);
+        $datumElem = $xmlDoc->createElement('field');
+        $datumElem->setAttribute('default', 'WGS84');
+        $datumElem->setAttribute('term', 'https://dwc.tdwg.org/terms/#dwc:geodeticDatum');
+        $coreElem->appendChild($datumElem);
+        $fieldCnt = 0;
+        foreach($fieldData as $data) {
+            if($options['schema'] === 'dwc'){
+                $uri = strncmp($data['definition'], '/', 1) === 0 ? ($urlPathPrefix . $data['definition']) : $data['definition'];
+            }
+            else{
+                $uri = $urlPathPrefix . '/datatermindex.php?domain=' . $data['domain'] . '--' . $data['key'];
+            }
+            $fieldElem = $xmlDoc->createElement('field');
+            $fieldElem->setAttribute('index', $fieldCnt);
+            $fieldElem->setAttribute('term', $uri);
+            $coreElem->appendChild($fieldElem);
+            $fieldCnt++;
+        }
+        $rootElem->appendChild($coreElem);
+    }
+
+    public function setMetaFileExtensionData($xmlDoc, $rootElem, $xmlnsUri, $filename, $fieldData, $options, $urlPathPrefix): void
+    {
+        $extElem = $xmlDoc->createElement('extension');
+        $extElem->setAttribute('encoding', 'UTF-8');
+        $extElem->setAttribute('fieldsTerminatedBy', ',');
+        $extElem->setAttribute('linesTerminatedBy', '\n');
+        $extElem->setAttribute('fieldsEnclosedBy', '"');
+        $extElem->setAttribute('ignoreHeaderLines', '1');
+        $extElem->setAttribute('rowType', $xmlnsUri);
+        $filesElem1 = $xmlDoc->createElement('files');
+        $filesElem1->appendChild($xmlDoc->createElement('location', $filename));
+        $extElem->appendChild($filesElem1);
+        if($options['schema'] === 'dwc'){
+            $coreIdElem = $xmlDoc->createElement('coreid');
+            $coreIdElem->setAttribute('index', '0');
+            $extElem->appendChild($coreIdElem);
+        }
+        $fieldCnt = 0;
+        foreach($fieldData as $data) {
+            if($options['schema'] === 'dwc'){
+                $uri = strncmp($data['definition'], '/', 1) === 0 ? ($urlPathPrefix . $data['definition']) : $data['definition'];
+            }
+            else{
+                $uri = $urlPathPrefix . '/datatermindex.php?domain=' . $data['domain'] . '--' . $data['key'];
+            }
+            $fieldElem = $xmlDoc->createElement('field');
+            $fieldElem->setAttribute('index', $fieldCnt);
+            $fieldElem->setAttribute('term', $uri);
+            $extElem->appendChild($fieldElem);
+            $fieldCnt++;
+        }
+        $rootElem->appendChild($extElem);
     }
 }

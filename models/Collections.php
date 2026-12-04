@@ -387,6 +387,67 @@ class Collections {
         return $permissionArr;
     }
 
+    public function getCollectionRecordIdArrs($collid): array
+    {
+        $returnArr = array(
+            'occid' => array(),
+            'eventid' => array(),
+            'locationid' => array()
+        );
+        $loadingIndex = 0;
+        $numRows = 0;
+        do {
+            $startIndex = $loadingIndex * 250000;
+            $sql = 'SELECT occid FROM omoccurrences WHERE collid = ' . (int)$collid . ' LIMIT ' . $startIndex . ', 250000 ';
+            if($result = $this->conn->query($sql)){
+                $rows = $result->fetch_all(MYSQLI_ASSOC);
+                $numRows = $result->num_rows;
+                $result->free();
+                foreach($rows as $rIndex => $row){
+                    $returnArr['occid'][] = $row['occid'];
+                    unset($rows[$rIndex]);
+                }
+            }
+            $loadingIndex++;
+        }
+        while($numRows === 250000);
+        $loadingIndex = 0;
+        $numRows = 0;
+        do {
+            $startIndex = $loadingIndex * 250000;
+            $sql = 'SELECT eventid FROM omoccurcollectingevents WHERE collid = ' . (int)$collid . ' LIMIT ' . $startIndex . ', 250000 ';
+            if($result = $this->conn->query($sql)){
+                $rows = $result->fetch_all(MYSQLI_ASSOC);
+                $numRows = $result->num_rows;
+                $result->free();
+                foreach($rows as $rIndex => $row){
+                    $returnArr['eventid'][] = $row['eventid'];
+                    unset($rows[$rIndex]);
+                }
+            }
+            $loadingIndex++;
+        }
+        while($numRows === 250000);
+        $loadingIndex = 0;
+        $numRows = 0;
+        do {
+            $startIndex = $loadingIndex * 250000;
+            $sql = 'SELECT locationid FROM omoccurlocations WHERE collid = ' . (int)$collid . ' LIMIT ' . $startIndex . ', 250000 ';
+            if($result = $this->conn->query($sql)){
+                $rows = $result->fetch_all(MYSQLI_ASSOC);
+                $numRows = $result->num_rows;
+                $result->free();
+                foreach($rows as $rIndex => $row){
+                    $returnArr['locationid'][] = $row['locationid'];
+                    unset($rows[$rIndex]);
+                }
+            }
+            $loadingIndex++;
+        }
+        while($numRows === 250000);
+        return $returnArr;
+    }
+
     public function getGeographicDistributionData($collId, $country = null, $state = null): array
     {
         $retArr = array();

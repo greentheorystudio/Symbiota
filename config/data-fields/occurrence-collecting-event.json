@@ -25,6 +25,10 @@
         "header": "eventType",
         "dataType": "string",
         "length": 255,
+        "source": "https://rs.tdwg.org/dwc/terms/eventType",
+        "definition": "A narrow category that best matches the nature of a dwc:Event.",
+        "comments": "Recommended best practice is to use a controlled vocabulary. This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
+        "examples": "bioBlitz | cameraTrapDeployment | expedition | project | siteVisit | trawl",
         "key": "eventtype"
     },
     "fieldnotes": {

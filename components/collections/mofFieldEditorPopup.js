@@ -149,7 +149,7 @@ const mofFieldEditorPopup = {
                                                             <checkbox-input-element :definition="collectionMofFieldDefinitions['showCounter']" label="Show Character Counter" :value="editData['showCounter']" @update:value="(value) => updateEditData('showCounter', Number(value) === 1)"></checkbox-input-element>
                                                         </div>
                                                         <div class="col-12 col-sm-6">
-                                                            <text-field-input-element data-type="int" :definition="collectionMofFieldDefinitions['maxlength']" label="Maximum Length" :value="editData['maxlength']" min-value="1" @update:value="(value) => updateEditData('maxlength', value)"></text-field-input-element>
+                                                            <text-field-input-element data-type="int" :definition="collectionMofFieldDefinitions['maxlength']" label="Maximum Length" :value="editData['maxlength']" max-value="1000" min-value="1" @update:value="(value) => updateEditData('maxlength', value)"></text-field-input-element>
                                                         </div>
                                                     </div>
                                                 </template>
