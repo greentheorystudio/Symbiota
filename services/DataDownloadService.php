@@ -480,6 +480,9 @@ class DataDownloadService {
         if(array_key_exists('thumbnailaccessuri', $row) && $row['thumbnailaccessuri'] && strncmp($row['thumbnailaccessuri'], '/', 1) === 0) {
             $row['thumbnailaccessuri'] = $urlPathPrefix . $row['thumbnailaccessuri'];
         }
+        if(array_key_exists('originalaccessuri', $row) && $row['originalaccessuri'] && strncmp($row['originalaccessuri'], '/', 1) === 0) {
+            $row['originalaccessuri'] = $urlPathPrefix . $row['originalaccessuri'];
+        }
         if(array_key_exists('goodqualityaccessuri', $row) && $row['goodqualityaccessuri'] && strncmp($row['goodqualityaccessuri'], '/', 1) === 0) {
             $row['goodqualityaccessuri'] = $urlPathPrefix . $row['goodqualityaccessuri'];
         }
