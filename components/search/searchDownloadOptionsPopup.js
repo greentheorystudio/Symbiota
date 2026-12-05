@@ -76,7 +76,7 @@ const searchDownloadOptionsPopup = {
         const downloadTypeOptions = Vue.computed(() => {
             const returnArr = [
                 {value: 'csv', label: 'CSV'},
-                {value: 'zip', label: 'ZIP'},
+                {value: 'zip', label: 'Data Archive'},
                 {value: 'kml', label: 'KML'},
                 {value: 'geojson', label: 'GeoJSON'},
                 {value: 'gpx', label: 'GPX'},
