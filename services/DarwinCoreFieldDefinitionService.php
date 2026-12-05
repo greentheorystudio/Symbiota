@@ -25,6 +25,7 @@ class DarwinCoreFieldDefinitionService {
     {
         $fieldArr = array();
         $fieldArr['id'] = array('header' => 'id', 'sql' => 'e.guid AS id', 'definition' => '/datatermindex.php?domain=occurrence-collecting-event--guid');
+        $fieldArr['datasetid'] = array('header' => 'datasetID', 'sql' => 'c.collectionguid AS datasetid', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:datasetID');
         $fieldArr['locationcoreid'] = array('header' => 'locationCoreID', 'sql' => 'l.guid AS locationcoreid', 'definition' => '/datatermindex.php?domain=occurrence-location--guid');
         $fieldArr['eventtype'] = array('header' => 'eventType', 'sql' => 'e.eventtype', 'definition' => 'https://rs.tdwg.org/dwc/terms/eventType');
         $fieldArr['fieldnotes'] = array('header' => 'fieldNotes', 'sql' => 'e.fieldnotes', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:fieldNotes');
@@ -96,6 +97,7 @@ class DarwinCoreFieldDefinitionService {
     {
         $fieldArr = array();
         $fieldArr['id'] = array('header' => 'id', 'sql' => 'l.guid AS id', 'definition' => '/datatermindex.php?domain=occurrence-location--guid');
+        $fieldArr['datasetid'] = array('header' => 'datasetID', 'sql' => 'c.collectionguid AS datasetid', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:datasetID');
         $fieldArr['namedplace'] = array('header' => 'namedPlace', 'sql' => 'l.locationname AS namedplace', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:namedPlace');
         $fieldArr['sitenumber'] = array('header' => 'siteNumber', 'sql' => 'l.locationcode AS sitenumber', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:siteNumber');
         $fieldArr['island'] = array('header' => 'island', 'sql' => 'l.island', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:island');
@@ -176,7 +178,7 @@ class DarwinCoreFieldDefinitionService {
         $occurFieldArr['collectionid'] = array('header' => 'collectionID', 'sql' => 'IFNULL(o.collectionid, c.collectionguid) AS collectionid', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:collectionID');
         $occurFieldArr['ownerinstitutioncode'] = array('header' => 'ownerInstitutionCode', 'sql' => 'o.ownerinstitutioncode', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:ownerInstitutionCode');
         $occurFieldArr['institutionid'] = array('header' => 'institutionID', 'sql' => 'o.institutionid', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:institutionID');
-        $occurFieldArr['datasetid'] = array('header' => 'datasetID', 'sql' => 'o.datasetid', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:datasetID');
+        $occurFieldArr['datasetid'] = array('header' => 'datasetID', 'sql' => 'c.collectionguid AS datasetid', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:datasetID');
         $occurFieldArr['basisofrecord'] = array('header' => 'basisOfRecord', 'sql' => 'o.basisofrecord', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:basisOfRecord');
         $occurFieldArr['occurrenceid'] = array('header' => 'occurrenceID', 'sql' => 'IFNULL(o.occurrenceid, o.guid) AS occurrenceid', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:occurrenceID');
         $occurFieldArr['catalognumber'] = array('header' => 'catalogNumber', 'sql' => 'o.catalognumber', 'definition' => 'https://dwc.tdwg.org/terms/#dwc:catalogNumber');

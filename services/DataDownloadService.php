@@ -332,7 +332,7 @@ class DataDownloadService {
                         'eventid' => $eventidArr,
                         'locationid' => $locationidArr
                     );
-                    $outputFile = (new DataArchiverService)->createDataArchive($idArr, $options);
+                    $outputFile = (new DataArchiverService)->createDataArchive($idArr, $searchTermsArr, $options);
                     if($outputFile){
                         $this->streamDownload($contentType, $outputFile);
                     }

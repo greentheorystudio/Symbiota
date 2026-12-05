@@ -23,7 +23,7 @@ class DataArchiverService {
         $this->conn->close();
     }
 
-    public function createDataArchive($idArr, $options): string
+    public function createDataArchive($idArr, $searchTermsArr, $options): string
     {
         $archiveFilePath = '';
         $dataFilepathArr = array(
