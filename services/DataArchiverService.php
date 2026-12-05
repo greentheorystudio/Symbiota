@@ -489,9 +489,11 @@ class DataArchiverService {
         $filesElem = $xmlDoc->createElement('files');
         $filesElem->appendChild($xmlDoc->createElement('location', $filename));
         $coreElem->appendChild($filesElem);
-        $idElem = $xmlDoc->createElement('id');
-        $idElem->setAttribute('index', '0');
-        $coreElem->appendChild($idElem);
+        if($options['schema'] === 'dwc'){
+            $idElem = $xmlDoc->createElement('id');
+            $idElem->setAttribute('index', '0');
+            $coreElem->appendChild($idElem);
+        }
         $datumElem = $xmlDoc->createElement('field');
         $datumElem->setAttribute('default', 'WGS84');
         $datumElem->setAttribute('term', 'https://dwc.tdwg.org/terms/#dwc:geodeticDatum');
