@@ -469,24 +469,6 @@ class DataDownloadService {
         header('Content-Length: ' . filesize($content));
     }
 
-    /*public function setMediaFileOutputData($fields, $row, $fieldData, $urlPathPrefix): array
-    {
-        $returnArr = array();
-        foreach($fields as $val){
-            $name = $val->name;
-            if($name !== 'collid' && $name !== 'localitysecurity'){
-                $header = $fieldData[$name]['header'] ?: $name;
-                if($row[$name] && ($name === 'accessuri' || $name === 'thumbnailaccessuri' || $name === 'originalaccessuri') && str_starts_with($row[$name], '/')){
-                    $returnArr[$header] = $urlPathPrefix . $row[$name];
-                }
-                else{
-                    $returnArr[$header] = $row[$name];
-                }
-            }
-        }
-        return $returnArr;
-    }*/
-
     public function setMediaFileOutputData($row, $urlPathPrefix, $options): array
     {
         if(array_key_exists('identifier', $row) && $row['identifier'] && strncmp($row['identifier'], '/', 1) === 0) {
