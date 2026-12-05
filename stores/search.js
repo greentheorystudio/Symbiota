@@ -627,7 +627,7 @@ const useSearchStore = Pinia.defineStore('search', {
                 options.filename = 'occurrence_data_';
             }
             if(options.type === 'zip'){
-                options.filename += 'DwCA_';
+                options.filename += 'archive_';
             }
             else if(options.type === 'fasta'){
                 options.filename += 'FASTA_';
