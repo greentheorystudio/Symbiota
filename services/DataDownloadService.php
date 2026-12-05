@@ -748,7 +748,10 @@ class DataDownloadService {
                 if(count($batchEventidArr) > 0){
                     $sql = 'SELECT DISTINCT ' . $sqlSelectFields;
                     if($options['schema'] === 'dwc'){
-                        $sql = ', e.collid, e.localitysecurity ';
+                        $sql .= ', e.collid, e.localitysecurity ';
+                    }
+                    else{
+                        $sql .= ' ';
                     }
                     $sql .= 'FROM omoccurcollectingevents AS e LEFT JOIN omoccurlocations AS l ON e.locationid = l.locationid ';
                     $sql .= 'WHERE e.eventid IN(' . implode(',', $batchEventidArr) . ') ORDER BY e.collid ';
@@ -844,7 +847,10 @@ class DataDownloadService {
                 if(count($batchLocationidArr) > 0){
                     $sql = 'SELECT DISTINCT ' . $sqlSelectFields;
                     if($options['schema'] === 'dwc'){
-                        $sql = ', l.collid, l.localitysecurity ';
+                        $sql .= ', l.collid, l.localitysecurity ';
+                    }
+                    else{
+                        $sql .= ' ';
                     }
                     $sql .= 'FROM omoccurlocations AS l ';
                     $sql .= 'WHERE l.locationid IN(' . implode(',', $batchLocationidArr) . ') ORDER BY l.collid ';
