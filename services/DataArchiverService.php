@@ -42,7 +42,8 @@ class DataArchiverService {
         if($targetPath && (count($idArr['occid']) > 0 || count($idArr['eventid']) > 0 || count($idArr['locationid']) > 0)){
             $collectionData = (new Collections)->getCollectionDataFromCollidArr($idArr['collid']);
             $rareSpCollidAccessArr = (new Permissions)->getUserRareSpCollidAccessArr();
-            $archiveFilename = $options['filename'] . '.zip';
+            $archiveGUID = UuidService::getUuidV4();
+            $archiveFilename = $options['filename'] . $archiveGUID . '.zip';
             $archiveFilePath = $targetPath . '/' . $archiveFilename;
             $zipArchive = FileSystemService::initializeNewZipArchive();
             if(FileSystemService::createNewZipArchive($zipArchive, $archiveFilePath)){
@@ -122,10 +123,10 @@ class DataArchiverService {
                 if($metaFilePath){
                     FileSystemService::addFileToZipArchive($zipArchive, $metaFilePath);
                 }
-                /*$metadataFilePath = $this->createMetadataFile($targetPath, $collectionData);
+                $metadataFilePath = $this->createMetadataFile($targetPath, $archiveGUID, $searchTermsArr, $collectionData);
                 if($metadataFilePath){
                     FileSystemService::addFileToZipArchive($zipArchive, $metadataFilePath);
-                }*/
+                }
                 FileSystemService::closeZipArchive($zipArchive);
                 foreach($dataFilepathArr as $path){
                     if($path['filepath']){
@@ -137,7 +138,7 @@ class DataArchiverService {
         return $archiveFilePath;
     }
 
-    public function createMetadataFile($targetPath, $collectionData): string
+    public function createMetadataFile($targetPath, $archiveGUID, $searchTermsArr, $collectionData): string
     {
         $outputFilename = 'metadata.xml';
         $outputPath = $targetPath . '/' . $outputFilename;

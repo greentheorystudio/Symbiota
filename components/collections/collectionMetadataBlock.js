@@ -122,33 +122,25 @@ const collectionMetadataBlock = {
         function processLiveDataDownload(collid){
             showWorking();
             const requestOptions = {
-                filename: ('occurrence_data_DwCA_' + searchStore.getDateTimeString),
+                filename: 'data_archive_',
                 identifications: 1,
                 media: 1,
+                genetic: 1,
                 mof: 1,
-                schema: 'dwc',
+                schema: 'native',
                 spatial: false,
                 type: 'zip',
                 output: null
             };
-            const formData = new FormData();
-            formData.append('starr', '{"db":["' + Number(collid) + '"]}');
-            formData.append('options', JSON.stringify(requestOptions));
-            formData.append('action', 'processSearchDownload');
-            fetch(searchServiceApiUrl, {
-                method: 'POST',
-                body: formData
-            })
-            .then((response) => {
-                return response.ok ? response.blob() : null;
-            })
-            .then((blob) => {
+            searchStore.clearSearchTerms();
+            searchStore.updateSearchTerms('collid', collid);
+            searchStore.processDownloadRequest(requestOptions, (filename, dataBlob) => {
                 hideWorking();
-                if(blob !== null){
-                    const objectUrl = window.URL.createObjectURL(blob);
+                if(dataBlob !== null){
+                    const objectUrl = window.URL.createObjectURL(dataBlob);
                     const anchor = document.createElement('a');
                     anchor.href = objectUrl;
-                    anchor.download = requestOptions.filename;
+                    anchor.download = (filename + '.' + requestOptions['type']);
                     document.body.appendChild(anchor);
                     anchor.click();
                     anchor.remove();
