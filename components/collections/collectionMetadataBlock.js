@@ -68,7 +68,7 @@ const collectionMetadataBlock = {
             </div>
             <div v-if="collectionData['managementtype'] && collectionData['managementtype'] === 'Live Data'">
                 <span class="text-body1 text-bold">Live Data Download: </span>
-                <a role="button" class="cursor-pointer" @click="processLiveDataDownload(collectionData['collid']);" @keyup.enter="processLiveDataDownload(collectionData['collid']);" tabindex="0">
+                <a role="button" class="text-blue-8 text-bold cursor-pointer" @click="processLiveDataDownload(collectionData['collid']);" @keyup.enter="processLiveDataDownload(collectionData['collid']);" tabindex="0">
                     Data Archive File
                 </a>
             </div>
@@ -132,7 +132,7 @@ const collectionMetadataBlock = {
                 type: 'zip',
                 output: null
             };
-            searchStore.clearSearchTerms();
+            searchStore.initializeSearchStorage(0);
             searchStore.updateSearchTerms('collid', collid);
             searchStore.processDownloadRequest(requestOptions, (filename, dataBlob) => {
                 hideWorking();
