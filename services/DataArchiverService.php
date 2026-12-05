@@ -78,7 +78,7 @@ class DataArchiverService {
                         }
                     }
                     if($options['mof']){
-                        $data = (new DataDownloadService)->writeArchiveMofFile('occurrence', $targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
+                        $data = (new DataDownloadService)->writeArchiveMofFile('occurrence', $targetPath, $idArr['occid'], $collectionData, $options, $rareSpCollidAccessArr);
                         if($data['filepath']){
                             $dataFilepathArr['occurrence-mof']['filepath'] = $data['filepath'];
                             $dataFilepathArr['occurrence-mof']['fields'] = $data['fields'];
@@ -94,7 +94,7 @@ class DataArchiverService {
                         FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['event']['filepath']);
                     }
                     if($options['mof']){
-                        $data = (new DataDownloadService)->writeArchiveMofFile('event', $targetPath, $idArr['eventid'], $options, $rareSpCollidAccessArr);
+                        $data = (new DataDownloadService)->writeArchiveMofFile('event', $targetPath, $idArr['eventid'], $collectionData, $options, $rareSpCollidAccessArr);
                         if($data['filepath']){
                             $dataFilepathArr['event-mof']['filepath'] = $data['filepath'];
                             $dataFilepathArr['event-mof']['fields'] = $data['fields'];
@@ -110,7 +110,7 @@ class DataArchiverService {
                         FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['location']['filepath']);
                     }
                     if($options['mof']){
-                        $data = (new DataDownloadService)->writeArchiveMofFile('location', $targetPath, $idArr['locationid'], $options, $rareSpCollidAccessArr);
+                        $data = (new DataDownloadService)->writeArchiveMofFile('location', $targetPath, $idArr['locationid'], $collectionData, $options, $rareSpCollidAccessArr);
                         if($data['filepath']){
                             $dataFilepathArr['location-mof']['filepath'] = $data['filepath'];
                             $dataFilepathArr['location-mof']['fields'] = $data['fields'];

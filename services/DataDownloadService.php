@@ -941,7 +941,7 @@ class DataDownloadService {
         return array('filepath' => $outputFile, 'fields' => $mediaFieldData);
     }
 
-    public function writeArchiveMofFile($core, $targetPath, $idArr, $options, $rareSpCollidAccessArr): array
+    public function writeArchiveMofFile($core, $targetPath, $idArr, $collectionData, $options, $rareSpCollidAccessArr): array
     {
         $outputFile = '';
         $fieldData = array();
@@ -983,9 +983,32 @@ class DataDownloadService {
                                 $rareSpReader = in_array((int)$row['collid'], $rareSpCollidAccessArr, true);
                             }
                             if(($localitySecurity && $rareSpReader) || !$localitySecurity){
+                                $mofFieldData = array();
+                                $collConfigData = (array_key_exists('configjson', $collectionData[$row['collid']]) && $collectionData[$row['collid']]['configjson']) ? $collectionData[$row['collid']]['configjson'] : array();
+                                $mofField = $options['schema'] === 'dwc' ? $row['measurementtype'] : $row['field'];
+                                if($collConfigData){
+                                    if($core === 'occurrence'){
+                                        if(array_key_exists('occurrenceMofExtension', $collConfigData) && array_key_exists($mofField, $collConfigData['occurrenceMofExtension']['dataFields'])){
+                                            $mofFieldData = $collConfigData['occurrenceMofExtension']['dataFields'][$mofField];
+                                        }
+                                    }
+                                    elseif($core === 'event'){
+                                        if(array_key_exists('eventMofExtension', $collConfigData) && array_key_exists($mofField, $collConfigData['eventMofExtension']['dataFields'])){
+                                            $mofFieldData = $collConfigData['eventMofExtension']['dataFields'][$mofField];
+                                        }
+                                    }
+                                    elseif($core === 'location'){
+                                        if(array_key_exists('locationMofExtension', $collConfigData) && array_key_exists($mofField, $collConfigData['locationMofExtension']['dataFields'])){
+                                            $mofFieldData = $collConfigData['locationMofExtension']['dataFields'][$mofField];
+                                        }
+                                    }
+                                }
+                                $row['measurementunit'] = (array_key_exists('measurementUnit', $mofFieldData) && $mofFieldData['measurementUnit']) ? $mofFieldData['measurementUnit'] : null;
                                 unset($row['localitysecurity'], $row['collid']);
-                                FileSystemService::writeRowToCsv($fileHandler, $row);
-                                $dataIncluded = true;
+                                if($mofFieldData){
+                                    FileSystemService::writeRowToCsv($fileHandler, $row);
+                                    $dataIncluded = true;
+                                }
                             }
                         }
                         $result->free();
