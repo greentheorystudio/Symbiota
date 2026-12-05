@@ -58,7 +58,7 @@ class DataArchiverService {
                         if($data['filepath']){
                             $dataFilepathArr['media']['filepath'] = $data['filepath'];
                             $dataFilepathArr['media']['fields'] = $data['fields'];
-                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['media']['filepath']);
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['media']['filepath'], ('extensions/' . basename($dataFilepathArr['media']['filepath'])));
                         }
                     }
                     if($options['identifications']){
@@ -66,7 +66,7 @@ class DataArchiverService {
                         if($data['filepath']){
                             $dataFilepathArr['determination']['filepath'] = $data['filepath'];
                             $dataFilepathArr['determination']['fields'] = $data['fields'];
-                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['determination']['filepath']);
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['determination']['filepath'], ('extensions/' . basename($dataFilepathArr['determination']['filepath'])));
                         }
                     }
                     if($options['genetic']){
@@ -74,7 +74,7 @@ class DataArchiverService {
                         if($data['filepath']){
                             $dataFilepathArr['genetic']['filepath'] = $data['filepath'];
                             $dataFilepathArr['genetic']['fields'] = $data['fields'];
-                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['genetic']['filepath']);
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['genetic']['filepath'], ('extensions/' . basename($dataFilepathArr['genetic']['filepath'])));
                         }
                     }
                     if($options['mof']){
@@ -82,7 +82,7 @@ class DataArchiverService {
                         if($data['filepath']){
                             $dataFilepathArr['occurrence-mof']['filepath'] = $data['filepath'];
                             $dataFilepathArr['occurrence-mof']['fields'] = $data['fields'];
-                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['occurrence-mof']['filepath']);
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['occurrence-mof']['filepath'], ('extensions/' . basename($dataFilepathArr['occurrence-mof']['filepath'])));
                         }
                     }
                 }
@@ -98,7 +98,7 @@ class DataArchiverService {
                         if($data['filepath']){
                             $dataFilepathArr['event-mof']['filepath'] = $data['filepath'];
                             $dataFilepathArr['event-mof']['fields'] = $data['fields'];
-                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['event-mof']['filepath']);
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['event-mof']['filepath'], ('extensions/' . basename($dataFilepathArr['event-mof']['filepath'])));
                         }
                     }
                 }
@@ -114,7 +114,7 @@ class DataArchiverService {
                         if($data['filepath']){
                             $dataFilepathArr['location-mof']['filepath'] = $data['filepath'];
                             $dataFilepathArr['location-mof']['fields'] = $data['fields'];
-                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['location-mof']['filepath']);
+                            FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['location-mof']['filepath'], ('extensions/' . basename($dataFilepathArr['location-mof']['filepath'])));
                         }
                     }
                 }
@@ -168,22 +168,22 @@ class DataArchiverService {
             $this->setMetaFileCoreData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/Occurrence', 'occurrences.csv', $filepathArr['occurrence']['fields'], $options, $urlPathPrefix);
         }
         if($filepathArr['genetic']['filepath']) {
-            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.gbif.org/terms/1.0/DNADerivedData', 'dnaderiveddata.csv', $filepathArr['genetic']['fields'], $options, $urlPathPrefix);
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.gbif.org/terms/1.0/DNADerivedData', 'extensions/dnaderiveddata.csv', $filepathArr['genetic']['fields'], $options, $urlPathPrefix);
         }
         if($filepathArr['determination']['filepath']) {
-            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/Identification', 'identifications.csv', $filepathArr['determination']['fields'], $options, $urlPathPrefix);
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/Identification', 'extensions/identifications.csv', $filepathArr['determination']['fields'], $options, $urlPathPrefix);
         }
         if($filepathArr['media']['filepath']) {
-            $this->setMetaFileExtensionData($newDoc, $rootElem, 'https://www.dublincore.org/specifications/dublin-core/dcmi-terms', 'multimedia.csv', $filepathArr['media']['fields'], $options, $urlPathPrefix);
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'https://www.dublincore.org/specifications/dublin-core/dcmi-terms', 'extensions/multimedia.csv', $filepathArr['media']['fields'], $options, $urlPathPrefix);
         }
         if($filepathArr['event-mof']['filepath']) {
-            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/MeasurementOrFact', 'event-measurementorfact.csv', $filepathArr['event-mof']['fields'], $options, $urlPathPrefix);
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/MeasurementOrFact', 'extensions/event-measurementorfact.csv', $filepathArr['event-mof']['fields'], $options, $urlPathPrefix);
         }
         if($filepathArr['location-mof']['filepath']) {
-            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/MeasurementOrFact', 'location-measurementorfact.csv', $filepathArr['location-mof']['fields'], $options, $urlPathPrefix);
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/MeasurementOrFact', 'extensions/location-measurementorfact.csv', $filepathArr['location-mof']['fields'], $options, $urlPathPrefix);
         }
         if($filepathArr['occurrence-mof']['filepath']) {
-            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/MeasurementOrFact', 'occurrence-measurementorfact.csv', $filepathArr['occurrence-mof']['fields'], $options, $urlPathPrefix);
+            $this->setMetaFileExtensionData($newDoc, $rootElem, 'http://rs.tdwg.org/dwc/terms/MeasurementOrFact', 'extensions/occurrence-measurementorfact.csv', $filepathArr['occurrence-mof']['fields'], $options, $urlPathPrefix);
         }
         FileSystemService::saveDomDocument($newDoc, $outputPath);
         return $outputPath;
