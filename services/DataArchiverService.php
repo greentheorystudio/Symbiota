@@ -23,6 +23,24 @@ class DataArchiverService {
         $this->conn->close();
     }
 
+    public function createCollectionMetadataFiles($zipArchive, $targetPath, $archiveGUID, $options, $collectionData, $urlPathPrefix): array
+    {
+        foreach($collectionData as $collid => $collArr){
+            $filename = $options['schema'] === 'dwc' ? $collArr['collectionguid'] : $collid;
+            $directoryName = $options['schema'] === 'dwc' ? 'datasets' : 'collections';
+            $outputFilename = $filename . '.xml';
+            $outputPath = $targetPath . '/' . $outputFilename;
+            $archivePath = $directoryName . '/' . basename($outputPath);
+            $newDoc = $this->getCollectionMetadataXml($collectionData, $urlPathPrefix, $archiveGUID);
+            $newDoc->formatOutput = true;
+            FileSystemService::saveDomDocument($newDoc, $outputPath);
+            FileSystemService::addFileToZipArchive($zipArchive, $outputPath, $archivePath);
+            $collectionData[$collid]['xml-filepath'] = $outputPath;
+            $collectionData[$collid]['xml-archivepath'] = $archivePath;
+        }
+        return $collectionData;
+    }
+
     public function createDataArchive($idArr, $searchTermsArr, $options): string
     {
         $archiveFilePath = '';
@@ -123,7 +141,8 @@ class DataArchiverService {
                 if($metaFilePath){
                     FileSystemService::addFileToZipArchive($zipArchive, $metaFilePath);
                 }
-                $metadataFilePath = $this->createMetadataFile($targetPath, $archiveGUID, $searchTermsArr, $collectionData);
+                $collectionData = $this->createCollectionMetadataFiles($zipArchive, $targetPath, $archiveGUID, $options, $collectionData, $urlPathPrefix);
+                $metadataFilePath = $this->createMetadataFile($targetPath, $archiveGUID, $options, $searchTermsArr, $collectionData);
                 if($metadataFilePath){
                     FileSystemService::addFileToZipArchive($zipArchive, $metadataFilePath);
                 }
@@ -133,17 +152,109 @@ class DataArchiverService {
                         FileSystemService::deleteFile($path['filepath']);
                     }
                 }
+                foreach($collectionData as $collArr){
+                    if(array_key_exists('xml-filepath', $collArr) && $collArr['xml-filepath']){
+                        FileSystemService::deleteFile($collArr['xml-filepath']);
+                    }
+                }
             }
         }
         return $archiveFilePath;
     }
 
-    public function createMetadataFile($targetPath, $archiveGUID, $searchTermsArr, $collectionData): string
+    public function createMetadataFile($targetPath, $archiveGUID, $options, $searchTermsArr, $collectionData): string
     {
         $outputFilename = 'metadata.xml';
         $outputPath = $targetPath . '/' . $outputFilename;
-        $newDoc = $this->getMetadataDomDoc($collectionData);
+        $newDoc = FileSystemService::initializeNewDomDocument();
         $newDoc->formatOutput = true;
+        $rootElem = $newDoc->createElement('eml:eml');
+        $rootElem->setAttribute('xmlns:eml','https://eml.ecoinformatics.org/eml-2.2.0');
+        $rootElem->setAttribute('xmlns:xsi','http://www.w3.org/2001/XMLSchema-instance');
+        $rootElem->setAttribute('xsi:schemaLocation','https://eml.ecoinformatics.org/eml-2.2.0 https://rs.gbif.org/schema/eml-gbif-profile/1.3/eml.xsd');
+        $rootElem->setAttribute('packageId', $archiveGUID);
+        $rootElem->setAttribute('system', SanitizerService::getFullUrlPathPrefix());
+        $rootElem->setAttribute('scope','system');
+        $rootElem->setAttribute('xml:lang','en');
+        $newDoc->appendChild($rootElem);
+        $datasetElem = $newDoc->createElement('dataset');
+        $rootElem->appendChild($datasetElem);
+        $titleElem = $newDoc->createElement('title');
+        $titleElem->appendChild($newDoc->createTextNode($GLOBALS['DEFAULT_TITLE'] . ' Data Download ' . $archiveGUID));
+        $datasetElem->appendChild($titleElem);
+        $creatorElem = $newDoc->createElement('creator');
+        $creatorIndNameElem = $newDoc->createElement('individualName');
+        $creatorSurNameElem = $newDoc->createElement('surName');
+        $creatorSurNameElem->appendChild($newDoc->createTextNode($GLOBALS['DEFAULT_TITLE'] . ' Download Service'));
+        $creatorIndNameElem->appendChild($creatorSurNameElem);
+        $creatorElem->appendChild($creatorIndNameElem);
+        $creatorEmailElem = $newDoc->createElement('electronicMailAddress');
+        $creatorEmailElem->appendChild($newDoc->createTextNode($GLOBALS['ADMIN_EMAIL']));
+        $creatorElem->appendChild($creatorEmailElem);
+        $datasetElem->appendChild($creatorElem);
+        $metaElem = $newDoc->createElement('metadataProvider');
+        $metaIndNameElem = $newDoc->createElement('individualName');
+        $metaSurNameElem = $newDoc->createElement('surName');
+        $metaSurNameElem->appendChild($newDoc->createTextNode($GLOBALS['DEFAULT_TITLE'] . ' Download Service'));
+        $metaIndNameElem->appendChild($metaSurNameElem);
+        $metaElem->appendChild($metaIndNameElem);
+        $metaEmailElem = $newDoc->createElement('electronicMailAddress');
+        $metaEmailElem->appendChild($newDoc->createTextNode($GLOBALS['ADMIN_EMAIL']));
+        $metaElem->appendChild($metaEmailElem);
+        $datasetElem->appendChild($metaElem);
+        $pubElem = $newDoc->createElement('pubDate');
+        $pubElem->appendChild($newDoc->createTextNode(date('Y-m-d')));
+        $datasetElem->appendChild($pubElem);
+        $langStr = 'eng';
+        $langElem = $newDoc->createElement('language');
+        $langElem->appendChild($newDoc->createTextNode($langStr));
+        $datasetElem->appendChild($langElem);
+        $abstractElem = $newDoc->createElement('abstract');
+        $abstractElem->appendChild($newDoc->createElement('br'));
+        if((int)$searchTermsArr['collid'] > 0){
+            if((new SearchService)->getCollectionDataDownloadSearch($searchTermsArr)){
+                $abstractElem->appendChild($newDoc->createTextNode('The entire data download for ' . $collectionData[$searchTermsArr['collid']]['collectionname']));
+            }
+            else{
+                $abstractElem->appendChild($newDoc->createTextNode('A subset of the data for ' . $collectionData[$searchTermsArr['collid']]['collectionname'] . ' matching the query:'));
+                $abstractElem->appendChild($newDoc->createElement('br'));
+                $abstractElem->appendChild($newDoc->createTextNode(json_encode($searchTermsArr, JSON_PRETTY_PRINT)));
+            }
+        }
+        else{
+            $abstractElem->appendChild($newDoc->createTextNode('A dataset containing all data available in the ' . $GLOBALS['DEFAULT_TITLE'] . ' portal matching the query:'));
+            $abstractElem->appendChild($newDoc->createElement('br'));
+            $abstractElem->appendChild($newDoc->createTextNode(json_encode($searchTermsArr, JSON_PRETTY_PRINT)));
+        }
+        $abstractElem->appendChild($newDoc->createElement('br'));
+        $datasetElem->appendChild($abstractElem);
+        $contactElem = $newDoc->createElement('contact');
+        $contactIndNameElem = $newDoc->createElement('individualName');
+        $contactSurNameElem = $newDoc->createElement('surName');
+        $contactSurNameElem->appendChild($newDoc->createTextNode($GLOBALS['DEFAULT_TITLE'] . ' Download Service'));
+        $contactIndNameElem->appendChild($contactSurNameElem);
+        $contactElem->appendChild($contactIndNameElem);
+        $contactEmailElem = $newDoc->createElement('electronicMailAddress');
+        $contactEmailElem->appendChild($newDoc->createTextNode($GLOBALS['ADMIN_EMAIL']));
+        $contactElem->appendChild($contactEmailElem);
+        $datasetElem->appendChild($contactElem);
+        $addMetaElem = $newDoc->createElement('additionalMetadata');
+        $includedCollElem = $newDoc->createElement(($options['schema'] === 'dwc' ? 'constituentDatasets' : 'constituentCollections'));
+        foreach($collectionData as $collid => $collArr){
+            $constituentElem = $newDoc->createElement(($options['schema'] === 'dwc' ? 'constituentDataset' : 'constituentCollection'));
+            $constituentElem->setAttribute(($options['schema'] === 'dwc' ? 'datasetid' : 'collid'), ($options['schema'] === 'dwc' ? $collArr['collectionguid'] : $collid));
+            $constituentNameElem = $newDoc->createElement('name');
+            $constituentNameElem->appendChild($newDoc->createTextNode($collArr['collectionname']));
+            $constituentElem->appendChild($constituentNameElem);
+            $constituentMetaElem = $newDoc->createElement('metadataFile');
+            $constituentMetaLocElem = $newDoc->createElement('location');
+            $constituentMetaLocElem->appendChild($newDoc->createTextNode($collArr['xml-archivepath']));
+            $constituentMetaElem->appendChild($constituentMetaLocElem);
+            $constituentElem->appendChild($constituentMetaElem);
+            $includedCollElem->appendChild($constituentElem);
+        }
+        $addMetaElem->appendChild($includedCollElem);
+        $rootElem->appendChild($addMetaElem);
         FileSystemService::saveDomDocument($newDoc, $outputPath);
         return $outputPath;
     }
@@ -190,182 +301,92 @@ class DataArchiverService {
         return $outputPath;
     }
 
-    public function getMetadataArr($collectionData): array
+    public function getCollectionMetadataContent($collid): bool|string
     {
-        $emlArr = array();
+        $collectionData = (new Collections)->getCollectionInfoArr($collid);
         $urlPathPrefix = SanitizerService::getFullUrlPathPrefix();
-        if(count($collectionData) === 1){
-            $collId = key($collectionData);
-            $cArr = $collectionData[$collId];
-            $emlArr['alternateIdentifier'][] = $urlPathPrefix . '/collections/misc/collprofiles.php?collid=' . $collId;
-            $emlArr['title'] = $cArr['collectionname'];
-            $emlArr['description'] = $cArr['fulldescription'];
-            $emlArr['contact']['individualName'] = $cArr['contact'];
-            $emlArr['contact']['organizationName'] = $cArr['collectionname'];
-            $emlArr['contact']['electronicMailAddress'] = $cArr['email'];
-            $emlArr['contact']['onlineUrl'] = $cArr['homepage'];
-            $emlArr['contact']['addr']['deliveryPoint'] = $cArr['address1'] . ($cArr['address2'] ? ', ' . $cArr['address2'] : '');
-            $emlArr['contact']['addr']['city'] = $cArr['city'];
-            $emlArr['contact']['addr']['administrativeArea'] = $cArr['stateprovince'];
-            $emlArr['contact']['addr']['postalCode'] = $cArr['postalcode'];
-            $emlArr['contact']['addr']['country'] = $cArr['country'];
-            $emlArr['intellectualRights'] = $cArr['rights'];
-        }
-        else{
-            $emlArr['title'] = $GLOBALS['DEFAULT_TITLE'] . ' general data extract';
-        }
-        if(isset($GLOBALS['USER_DISPLAY_NAME'])){
-            $emlArr['associatedParty'][0]['individualName'] = $GLOBALS['USER_DISPLAY_NAME'];
-            $emlArr['associatedParty'][0]['role'] = 'CONTENT_PROVIDER';
-        }
-        if($GLOBALS['PORTAL_GUID']){
-            $emlArr['creator'][0]['attr']['id'] = $GLOBALS['PORTAL_GUID'];
-        }
-        $emlArr['creator'][0]['organizationName'] = $GLOBALS['DEFAULT_TITLE'];
-        $emlArr['creator'][0]['electronicMailAddress'] = $GLOBALS['ADMIN_EMAIL'];
-        $emlArr['creator'][0]['onlineUrl'] = $urlPathPrefix . '/index.php';
-        $emlArr['metadataProvider'][0]['organizationName'] = $GLOBALS['DEFAULT_TITLE'];
-        $emlArr['metadataProvider'][0]['electronicMailAddress'] = $GLOBALS['ADMIN_EMAIL'];
-        $emlArr['metadataProvider'][0]['onlineUrl'] = $urlPathPrefix . '/index.php';
-        $emlArr['pubDate'] = date('Y-m-d');
-        $cnt = 1;
-        foreach($collectionData as $id => $collArr){
-            $emlArr['associatedParty'][$cnt]['organizationName'] = $collArr['collectionname'];
-            $emlArr['associatedParty'][$cnt]['individualName'] = $collArr['contact'];
-            $emlArr['associatedParty'][$cnt]['positionName'] = 'Collection Manager';
-            $emlArr['associatedParty'][$cnt]['role'] = 'CONTENT_PROVIDER';
-            $emlArr['associatedParty'][$cnt]['electronicMailAddress'] = $collArr['email'];
-            if($collArr['stateprovince']){
-                $emlArr['associatedParty'][$cnt]['address']['deliveryPoint'] = $collArr['address1'];
-                if($collArr['address2']) {
-                    $emlArr['associatedParty'][$cnt]['address']['deliveryPoint'] = $collArr['address2'];
-                }
-                $emlArr['associatedParty'][$cnt]['address']['city'] = $collArr['city'];
-                $emlArr['associatedParty'][$cnt]['address']['administrativeArea'] = $collArr['stateprovince'];
-                $emlArr['associatedParty'][$cnt]['address']['postalCode'] = $collArr['postalcode'];
-                $emlArr['associatedParty'][$cnt]['address']['country'] = $collArr['country'];
-            }
-            $emlArr['collMetadata'][$cnt]['attr']['identifier'] = $collArr['collectionguid'];
-            $emlArr['collMetadata'][$cnt]['attr']['id'] = $id;
-            $emlArr['collMetadata'][$cnt]['alternateIdentifier'] = $urlPathPrefix . '/collections/misc/collprofiles.php?collid=' . $id;
-            $emlArr['collMetadata'][$cnt]['parentCollectionIdentifier'] = $collArr['institutioncode'];
-            $emlArr['collMetadata'][$cnt]['collectionIdentifier'] = $collArr['collectioncode'];
-            $emlArr['collMetadata'][$cnt]['collectionName'] = $collArr['collectionname'];
-            if($collArr['icon']){
-                if(strncmp($collArr['icon'], '/', 1) === 0){
-                    $collArr['icon'] = $urlPathPrefix . $collArr['icon'];
-                }
-                $emlArr['collMetadata'][$cnt]['resourceLogoUrl'] = $collArr['icon'];
-            }
-            $emlArr['collMetadata'][$cnt]['onlineUrl'] = $collArr['homepage'];
-            $emlArr['collMetadata'][$cnt]['intellectualRights'] = $collArr['rights'];
-            if($collArr['rightsholder']) {
-                $emlArr['collMetadata'][$cnt]['additionalInfo'] = $collArr['rightsholder'];
-            }
-            if($collArr['usageterm']) {
-                $emlArr['collMetadata'][$cnt]['additionalInfo'] = $collArr['usageterm'];
-            }
-            $emlArr['collMetadata'][$cnt]['abstract'] = $collArr['fulldescription'];
-            $cnt++;
-        }
-        return $emlArr;
+        return $this->getCollectionMetadataXml($collectionData, $urlPathPrefix)->saveXML();
     }
 
-    public function getMetadataDomDoc($collectionData): DOMDocument
+    public function getCollectionMetadataXml($collectionData, $urlPathPrefix, $uuid = null): DOMDocument
     {
-        $emlArr = $this->getMetadataArr($collectionData);
-        $usageTermArr = Configurations::getRightsTermData($emlArr['collMetadata'][1]['intellectualRights']);
+        $documentUuid = $uuid ?: UuidService::getUuidV4();
+        $emlArr = $this->getFormattedCollectionMetadataArr($collectionData);
+        $usageTermArr = Configurations::getRightsTermData($emlArr['intellectualRights']);
         $newDoc = FileSystemService::initializeNewDomDocument();
         $rootElem = $newDoc->createElement('eml:eml');
         $rootElem->setAttribute('xmlns:eml','https://eml.ecoinformatics.org/eml-2.2.0');
         $rootElem->setAttribute('xmlns:xsi','http://www.w3.org/2001/XMLSchema-instance');
-        $rootElem->setAttribute('xsi:schemaLocation','https://eml.ecoinformatics.org/eml-2.2.0');
-        $rootElem->setAttribute('packageId', UuidService::getUuidV4());
+        $rootElem->setAttribute('xsi:schemaLocation','https://eml.ecoinformatics.org/eml-2.2.0 https://rs.gbif.org/schema/eml-gbif-profile/1.3/eml.xsd');
+        $rootElem->setAttribute('packageId', $documentUuid);
         $rootElem->setAttribute('system', SanitizerService::getFullUrlPathPrefix());
         $rootElem->setAttribute('scope','system');
         $rootElem->setAttribute('xml:lang','en');
         $newDoc->appendChild($rootElem);
         $datasetElem = $newDoc->createElement('dataset');
         $rootElem->appendChild($datasetElem);
-        if(array_key_exists('alternateIdentifier',$emlArr)){
-            foreach($emlArr['alternateIdentifier'] as $v){
-                $altIdElem = $newDoc->createElement('alternateIdentifier');
-                $altIdElem->appendChild($newDoc->createTextNode($v));
-                $datasetElem->appendChild($altIdElem);
-            }
+        if(array_key_exists('alternateIdentifier', $emlArr)){
+            $altIdElem = $newDoc->createElement('alternateIdentifier');
+            $altIdElem->appendChild($newDoc->createTextNode($emlArr['alternateIdentifier']));
+            $datasetElem->appendChild($altIdElem);
         }
         if(array_key_exists('title',$emlArr)){
             $titleElem = $newDoc->createElement('title');
-            $titleElem->setAttribute('xml:lang','eng');
             $titleElem->appendChild($newDoc->createTextNode($emlArr['title']));
             $datasetElem->appendChild($titleElem);
         }
-        if(array_key_exists('creator',$emlArr)){
-            $createArr = $emlArr['creator'];
-            foreach($createArr as $childArr){
-                $creatorElem = $newDoc->createElement('creator');
-                if(isset($childArr['attr'])){
-                    $attrArr = $childArr['attr'];
-                    unset($childArr['attr']);
-                    foreach($attrArr as $atKey => $atValue){
-                        $creatorElem->setAttribute($atKey, ($atValue ?: ''));
-                    }
-                }
-                foreach($childArr as $k => $v){
-                    $newChildElem = $newDoc->createElement($k);
-                    $newChildElem->appendChild($newDoc->createTextNode($v));
-                    $creatorElem->appendChild($newChildElem);
-                }
-                $datasetElem->appendChild($creatorElem);
-            }
-        }
-        if(array_key_exists('metadataProvider',$emlArr)){
-            $mdArr = $emlArr['metadataProvider'];
-            foreach($mdArr as $childArr){
-                $mdElem = $newDoc->createElement('metadataProvider');
-                foreach($childArr as $k => $v){
-                    $newChildElem = $newDoc->createElement($k);
-                    $newChildElem->appendChild($newDoc->createTextNode($v));
-                    $mdElem->appendChild($newChildElem);
-                }
-                $datasetElem->appendChild($mdElem);
-            }
-        }
-        if(array_key_exists('pubDate',$emlArr) && $emlArr['pubDate']){
-            $pubElem = $newDoc->createElement('pubDate');
-            $pubElem->appendChild($newDoc->createTextNode($emlArr['pubDate']));
-            $datasetElem->appendChild($pubElem);
-        }
+        $creatorElem = $newDoc->createElement('creator');
+        $creatorElem->setAttribute('id', $GLOBALS['PORTAL_GUID']);
+        $creatorOrgNameElem = $newDoc->createElement('organizationName');
+        $creatorOrgNameElem->appendChild($newDoc->createTextNode($GLOBALS['DEFAULT_TITLE']));
+        $creatorElem->appendChild($creatorOrgNameElem);
+        $creatorEmailElem = $newDoc->createElement('electronicMailAddress');
+        $creatorEmailElem->appendChild($newDoc->createTextNode($GLOBALS['ADMIN_EMAIL']));
+        $creatorElem->appendChild($creatorEmailElem);
+        $creatorUrlElem = $newDoc->createElement('onlineUrl');
+        $creatorUrlElem->appendChild($newDoc->createTextNode($urlPathPrefix . '/index.php'));
+        $creatorElem->appendChild($creatorUrlElem);
+        $datasetElem->appendChild($creatorElem);
+        $metadataProviderElem = $newDoc->createElement('metadataProvider');
+        $metadataProviderOrgNameElem = $newDoc->createElement('organizationName');
+        $metadataProviderOrgNameElem->appendChild($newDoc->createTextNode($GLOBALS['DEFAULT_TITLE']));
+        $metadataProviderElem->appendChild($metadataProviderOrgNameElem);
+        $metadataProviderEmailElem = $newDoc->createElement('electronicMailAddress');
+        $metadataProviderEmailElem->appendChild($newDoc->createTextNode($GLOBALS['ADMIN_EMAIL']));
+        $metadataProviderElem->appendChild($metadataProviderEmailElem);
+        $metadataProviderUrlElem = $newDoc->createElement('onlineUrl');
+        $metadataProviderUrlElem->appendChild($newDoc->createTextNode($urlPathPrefix . '/index.php'));
+        $metadataProviderElem->appendChild($metadataProviderUrlElem);
+        $datasetElem->appendChild($metadataProviderElem);
+        $pubElem = $newDoc->createElement('pubDate');
+        $pubElem->appendChild($newDoc->createTextNode(date('Y-m-d')));
+        $datasetElem->appendChild($pubElem);
         $langStr = 'eng';
-        if(array_key_exists('language',$emlArr) && $emlArr) {
+        if(array_key_exists('language', $emlArr) && $emlArr['language']) {
             $langStr = $emlArr['language'];
         }
         $langElem = $newDoc->createElement('language');
         $langElem->appendChild($newDoc->createTextNode($langStr));
         $datasetElem->appendChild($langElem);
-        if(array_key_exists('description',$emlArr) && $emlArr['description']){
+        if(array_key_exists('description', $emlArr) && $emlArr['description']){
             $abstractElem = $newDoc->createElement('abstract');
             $paraElem = $newDoc->createElement('para');
             $paraElem->appendChild($newDoc->createTextNode($emlArr['description']));
             $abstractElem->appendChild($paraElem);
             $datasetElem->appendChild($abstractElem);
         }
-        if(array_key_exists('contact',$emlArr)){
-            $contactArr = $emlArr['contact'];
+        if(array_key_exists('contact', $emlArr)){
             $contactElem = $newDoc->createElement('contact');
-            $addrArr = array();
-            if(isset($contactArr['addr'])){
-                $addrArr = $contactArr['addr'];
-                unset($contactArr['addr']);
+            foreach($emlArr['contact'] as $contactKey => $contactValue){
+                if($contactKey !== 'addr'){
+                    $conElem = $newDoc->createElement($contactKey);
+                    $conElem->appendChild($newDoc->createTextNode(($contactValue ?: '')));
+                    $contactElem->appendChild($conElem);
+                }
             }
-            foreach($contactArr as $contactKey => $contactValue){
-                $conElem = $newDoc->createElement($contactKey);
-                $conElem->appendChild($newDoc->createTextNode(($contactValue ?: '')));
-                $contactElem->appendChild($conElem);
-            }
-            if(isset($contactArr['addr'])){
+            if(isset($emlArr['contact']['addr'])){
                 $addressElem = $newDoc->createElement('address');
-                foreach($addrArr as $aKey => $aVal){
+                foreach($emlArr['contact']['addr'] as $aKey => $aVal){
                     $childAddrElem = $newDoc->createElement($aKey);
                     $childAddrElem->appendChild($newDoc->createTextNode($aVal));
                     $addressElem->appendChild($childAddrElem);
@@ -374,31 +395,25 @@ class DataArchiverService {
             }
             $datasetElem->appendChild($contactElem);
         }
-        if(array_key_exists('associatedParty',$emlArr)){
-            $associatedPartyArr = $emlArr['associatedParty'];
-            foreach($associatedPartyArr as $assocArr){
-                $assocElem = $newDoc->createElement('associatedParty');
-                $addrArr = array();
-                if(isset($assocArr['address'])){
-                    $addrArr = $assocArr['address'];
-                    unset($assocArr['address']);
+        if(array_key_exists('associatedParty', $emlArr)){
+            $assocElem = $newDoc->createElement('associatedParty');
+            foreach($emlArr['associatedParty'] as $assocKey => $assocValue){
+                if($assocKey !== 'address'){
+                    $assocSubElem = $newDoc->createElement($assocKey);
+                    $assocSubElem->appendChild($newDoc->createTextNode(($assocValue ?: '')));
+                    $assocElem->appendChild($assocSubElem);
                 }
-                foreach($assocArr as $aKey => $aArr){
-                    $childAssocElem = $newDoc->createElement($aKey);
-                    $childAssocElem->appendChild($newDoc->createTextNode(($aArr ?: '')));
-                    $assocElem->appendChild($childAssocElem);
-                }
-                if($addrArr){
-                    $addrElem = $newDoc->createElement('address');
-                    foreach($addrArr as $addrKey => $addrValue){
-                        $childAddrElem = $newDoc->createElement($addrKey);
-                        $childAddrElem->appendChild($newDoc->createTextNode($addrValue));
-                        $addrElem->appendChild($childAddrElem);
-                    }
-                    $assocElem->appendChild($addrElem);
-                }
-                $datasetElem->appendChild($assocElem);
             }
+            if(isset($emlArr['associatedParty']['address'])){
+                $addressElem = $newDoc->createElement('address');
+                foreach($emlArr['associatedParty']['address'] as $aKey => $aVal){
+                    $childAddrElem = $newDoc->createElement($aKey);
+                    $childAddrElem->appendChild($newDoc->createTextNode($aVal));
+                    $addressElem->appendChild($childAddrElem);
+                }
+                $assocElem->appendChild($addressElem);
+            }
+            $datasetElem->appendChild($assocElem);
         }
         if(array_key_exists('intellectualRights',$emlArr)){
             $rightsElem = $newDoc->createElement('intellectualRights');
@@ -414,68 +429,105 @@ class DataArchiverService {
             $rightsElem->appendChild($paraElem);
             $datasetElem->appendChild($rightsElem);
         }
-        $symbElem = $newDoc->createElement('biosurv');
+        $providerElem = $newDoc->createElement('provider');
         $dateElem = $newDoc->createElement('dateStamp');
         $dateElem->appendChild($newDoc->createTextNode(date('c')));
-        $symbElem->appendChild($dateElem);
-        $id = UuidService::getUuidV4();
+        $providerElem->appendChild($dateElem);
         $citeElem = $newDoc->createElement('citation');
-        $citeElem->appendChild($newDoc->createTextNode($GLOBALS['DEFAULT_TITLE'] . ' - ' . $id));
-        $citeElem->setAttribute('identifier', $id);
-        $symbElem->appendChild($citeElem);
+        $citeElem->appendChild($newDoc->createTextNode($GLOBALS['DEFAULT_TITLE'] . ' Data Download ' . $documentUuid));
+        $citeElem->setAttribute('identifier', $documentUuid);
+        $providerElem->appendChild($citeElem);
         $physicalElem = $newDoc->createElement('physical');
         $physicalElem->appendChild($newDoc->createElement('characterEncoding', 'UTF-8'));
         $dfElem = $newDoc->createElement('dataFormat');
         $edfElem = $newDoc->createElement('externallyDefinedFormat');
         $dfElem->appendChild($edfElem);
-        $edfElem->appendChild($newDoc->createElement('formatName','Darwin Core Archive'));
+        $edfElem->appendChild($newDoc->createElement('formatName','web service'));
         $physicalElem->appendChild($dfElem);
-        $symbElem->appendChild($physicalElem);
+        $providerElem->appendChild($physicalElem);
         if(array_key_exists('collMetadata', $emlArr)){
-            foreach($emlArr['collMetadata'] as $collArr){
-                $collElem = $newDoc->createElement('collection');
-                if(isset($collArr['attr']) && $collArr['attr']){
-                    $attrArr = $collArr['attr'];
-                    unset($collArr['attr']);
-                    foreach($attrArr as $attrKey => $attrValue){
-                        $collElem->setAttribute($attrKey, ($attrValue ?: ''));
-                    }
+            $abstractStr = '';
+            if(isset($emlArr['collMetadata']['abstract']) && $emlArr['collMetadata']['abstract']){
+                $abstractStr = $emlArr['collMetadata']['abstract'];
+                unset($emlArr['collMetadata']['abstract']);
+            }
+            foreach($emlArr['collMetadata'] as $metaKey => $metaValue){
+                if($metaKey !== 'attr'){
+                    $metaElem = $newDoc->createElement($metaKey);
+                    $metaElem->appendChild($newDoc->createTextNode(($metaValue ?: '')));
+                    $providerElem->appendChild($metaElem);
                 }
-                $abstractStr = '';
-                if(isset($collArr['abstract']) && $collArr['abstract']){
-                    $abstractStr = $collArr['abstract'];
-                    unset($collArr['abstract']);
-                }
-                foreach($collArr as $collKey => $collValue){
-                    $collElem2 = $newDoc->createElement($collKey);
-                    if($collValue){
-                        $collElem2->appendChild($newDoc->createTextNode($collValue));
-                    }
-                    $collElem->appendChild($collElem2);
-                }
-                if($abstractStr){
-                    $abstractElem = $newDoc->createElement('abstract');
-                    $abstractElem2 = $newDoc->createElement('para');
-                    $abstractElem2->appendChild($newDoc->createTextNode($abstractStr));
-                    $abstractElem->appendChild($abstractElem2);
-                    $collElem->appendChild($abstractElem);
-                }
-                $symbElem->appendChild($collElem);
+            }
+            if($abstractStr){
+                $abstractElem = $newDoc->createElement('abstract');
+                $abstractElem2 = $newDoc->createElement('para');
+                $abstractElem2->appendChild($newDoc->createTextNode($abstractStr));
+                $abstractElem->appendChild($abstractElem2);
+                $providerElem->appendChild($abstractElem);
             }
         }
         $metaElem = $newDoc->createElement('metadata');
-        $metaElem->appendChild($symbElem);
+        $metaElem->appendChild($providerElem);
         $addMetaElem = $newDoc->createElement('additionalMetadata');
         $addMetaElem->appendChild($metaElem);
         $rootElem->appendChild($addMetaElem);
         return $newDoc;
     }
 
-    public function getMetadataDomDocContent($collid): bool|string
+    public function getFormattedCollectionMetadataArr($collectionData): array
     {
-        $collectionData = array();
-        $collectionData[$collid] = (new Collections)->getCollectionInfoArr($collid);
-        return $this->getMetadataDomDoc($collectionData)->saveXML();
+        $emlArr = array();
+        $urlPathPrefix = SanitizerService::getFullUrlPathPrefix();
+        $emlArr['alternateIdentifier'] = $urlPathPrefix . '/collections/misc/collprofiles.php?collid=' . $collectionData['collid'];
+        $emlArr['title'] = $collectionData['collectionname'];
+        $emlArr['description'] = $collectionData['fulldescription'];
+        $emlArr['contact']['individualName'] = $collectionData['contact'];
+        $emlArr['contact']['organizationName'] = $collectionData['collectionname'];
+        $emlArr['contact']['electronicMailAddress'] = $collectionData['email'];
+        $emlArr['contact']['onlineUrl'] = $collectionData['homepage'];
+        $emlArr['contact']['addr']['deliveryPoint'] = $collectionData['address1'] . ($collectionData['address2'] ? ', ' . $collectionData['address2'] : '');
+        $emlArr['contact']['addr']['city'] = $collectionData['city'];
+        $emlArr['contact']['addr']['administrativeArea'] = $collectionData['stateprovince'];
+        $emlArr['contact']['addr']['postalCode'] = $collectionData['postalcode'];
+        $emlArr['contact']['addr']['country'] = $collectionData['country'];
+        $emlArr['intellectualRights'] = $collectionData['rights'];
+        $emlArr['associatedParty']['organizationName'] = $collectionData['collectionname'];
+        $emlArr['associatedParty']['individualName'] = $collectionData['contact'];
+        $emlArr['associatedParty']['positionName'] = 'Collection Manager';
+        $emlArr['associatedParty']['role'] = 'CONTENT_PROVIDER';
+        $emlArr['associatedParty']['electronicMailAddress'] = $collectionData['email'];
+        if($collectionData['stateprovince']){
+            $emlArr['associatedParty']['address']['deliveryPoint'] = $collectionData['address1'];
+            if($collectionData['address2']) {
+                $emlArr['associatedParty']['address']['deliveryPoint'] = $collectionData['address2'];
+            }
+            $emlArr['associatedParty']['address']['city'] = $collectionData['city'];
+            $emlArr['associatedParty']['address']['administrativeArea'] = $collectionData['stateprovince'];
+            $emlArr['associatedParty']['address']['postalCode'] = $collectionData['postalcode'];
+            $emlArr['associatedParty']['address']['country'] = $collectionData['country'];
+        }
+        $emlArr['collMetadata']['attr']['identifier'] = $collectionData['collectionguid'];
+        $emlArr['collMetadata']['attr']['id'] = $collectionData['collid'];
+        $emlArr['collMetadata']['alternateIdentifier'] = $urlPathPrefix . '/collections/misc/collprofiles.php?collid=' . $collectionData['collid'];
+        $emlArr['collMetadata']['parentCollectionIdentifier'] = $collectionData['institutioncode'];
+        $emlArr['collMetadata']['collectionIdentifier'] = $collectionData['collectioncode'];
+        $emlArr['collMetadata']['collectionName'] = $collectionData['collectionname'];
+        if($collectionData['icon']){
+            if(strncmp($collectionData['icon'], '/', 1) === 0){
+                $collectionData['icon'] = $urlPathPrefix . $collectionData['icon'];
+            }
+            $emlArr['collMetadata']['resourceLogoUrl'] = $collectionData['icon'];
+        }
+        $emlArr['collMetadata']['onlineUrl'] = $collectionData['homepage'];
+        $emlArr['collMetadata']['intellectualRights'] = $collectionData['rights'];
+        if($collectionData['rightsholder']) {
+            $emlArr['collMetadata']['additionalInfo'] = $collectionData['rightsholder'];
+        }
+        if($collectionData['usageterm']) {
+            $emlArr['collMetadata']['additionalInfo'] = $collectionData['usageterm'];
+        }
+        $emlArr['collMetadata']['abstract'] = $collectionData['fulldescription'];
+        return $emlArr;
     }
 
     public function setMetaFileCoreData($xmlDoc, $rootElem, $xmlnsUri, $filename, $fieldData, $options, $urlPathPrefix): void
