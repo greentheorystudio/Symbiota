@@ -1,0 +1,82 @@
+{
+    "mofid": {
+        "domain": "measurement-or-fact",
+        "header": "mofid",
+        "dataType": "number",
+        "length": 11,
+        "key": "mofid"
+    },
+    "locationid": {
+        "domain": "measurement-or-fact",
+        "header": "locationID",
+        "dataType": "number",
+        "length": 11,
+        "key": "locationid"
+    },
+    "eventid": {
+        "domain": "measurement-or-fact",
+        "header": "eventID",
+        "dataType": "number",
+        "length": 11,
+        "key": "eventid"
+    },
+    "occid": {
+        "domain": "measurement-or-fact",
+        "header": "occid",
+        "dataType": "number",
+        "length": 10,
+        "key": "occid"
+    },
+    "field": {
+        "domain": "measurement-or-fact",
+        "header": "field",
+        "dataType": "string",
+        "length": 250,
+        "source": "https://dwc.tdwg.org/terms/#dwc:measurementType",
+        "definition": "The nature of the measurement, fact, characteristic, or assertion.",
+        "comments": "Recommended best practice is to use a controlled vocabulary. This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
+        "examples": "tail length | temperature | trap line length | survey area | trap type",
+        "key": "field"
+    },
+    "datavalue": {
+        "domain": "measurement-or-fact",
+        "header": "dataValue",
+        "dataType": "string",
+        "length": 1000,
+        "source": "https://dwc.tdwg.org/terms/#dwc:measurementValue",
+        "definition": "The value of the measurement, fact, characteristic, or assertion.",
+        "comments": "This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
+        "examples": "45 | 20 | 1 | 14.5 | UV-light",
+        "key": "datavalue"
+    },
+    "measurementunit": {
+        "domain": "measurement-or-fact",
+        "header": "measurementUnit",
+        "source": "https://dwc.tdwg.org/terms/#dwc:measurementUnit",
+        "definition": "The units associated with the dwc:measurementValue.",
+        "comments": "Included in the field metadata in DwC-A exports. Recommended best practice is to use the International System of Units (SI). This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
+        "examples": "m | g | l | °C | mm | km² | % | hh:mm:ss",
+        "key": "measurementunit"
+    },
+    "enteredby": {
+        "domain": "measurement-or-fact",
+        "header": "enteredBy",
+        "dataType": "string",
+        "length": 250,
+        "key": "enteredby"
+    },
+    "guid": {
+        "domain": "measurement-or-fact",
+        "header": "guid",
+        "dataType": "string",
+        "length": 45,
+        "key": "guid"
+    },
+    "initialtimestamp": {
+        "domain": "measurement-or-fact",
+        "header": "initialTimestamp",
+        "dataType": "timestamp",
+        "length": 0,
+        "key": "initialtimestamp"
+    }
+}
