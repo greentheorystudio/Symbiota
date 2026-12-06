@@ -8,21 +8,12 @@ class OccurrenceMeasurementsOrFacts{
 
 	private ?mysqli $conn;
 
-    private array $fields = array(
-        'mofid' => array('dataType' => 'number', 'length' => 10),
-        'locationid' => array('dataType' => 'number', 'length' => 10),
-        'eventid' => array('dataType' => 'number', 'length' => 10),
-        'occid' => array('dataType' => 'number', 'length' => 10),
-        'field' => array('dataType' => 'string', 'length' => 250),
-        'datavalue' => array('dataType' => 'string', 'length' => 1000),
-        'enteredby' => array('dataType' => 'string', 'length' => 250),
-        'guid' => array('dataType' => 'string', 'length' => 45),
-        'initialtimestamp' => array('dataType' => 'timestamp', 'length' => 0)
-    );
+    private array $fields;
 
     public function __construct(){
         $connection = new DbService();
 	    $this->conn = $connection->getConnection();
+        $this->fields = json_decode(file_get_contents(__DIR__ . '/../config/data-fields/measurement-or-fact.json'), true);
 	}
 
  	public function __destruct(){
@@ -84,12 +75,12 @@ class OccurrenceMeasurementsOrFacts{
 
     public function createOccurrenceMofRecordsFromUploadData($collId): int
     {
-        $skipFields = array('mofid', 'enteredby', 'initialtimestamp');
+        $skipFields = array('mofid', 'measurementunit', 'enteredby', 'initialtimestamp');
         $retVal = 0;
         $fieldNameArr = array();
         if($collId){
             foreach($this->fields as $field => $fieldArr){
-                if(!in_array($field, $skipFields)){
+                if(!in_array($field, $skipFields, true)){
                     $fieldNameArr[] = $field;
                 }
             }
@@ -318,6 +309,21 @@ class OccurrenceMeasurementsOrFacts{
             }
         }
         return $returnVal;
+    }
+
+    public function getMofFields($core): array
+    {
+        $returnArr = $this->fields;
+        if($core !== 'occurrence'){
+            unset($returnArr['occid']);
+        }
+        if($core !== 'event'){
+            unset($returnArr['eventid']);
+        }
+        if($core !== 'location'){
+            unset($returnArr['locationid']);
+        }
+        return $returnArr;
     }
 
     public function processMofEdits($type, $id, $editData): int
