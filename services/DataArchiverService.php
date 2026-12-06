@@ -31,7 +31,7 @@ class DataArchiverService {
             $outputFilename = $filename . '.xml';
             $outputPath = $targetPath . '/' . $outputFilename;
             $archivePath = $directoryName . '/' . basename($outputPath);
-            $newDoc = $this->getCollectionMetadataXml($collectionData, $urlPathPrefix, $archiveGUID);
+            $newDoc = $this->getCollectionMetadataXml($collArr, $urlPathPrefix, $archiveGUID);
             $newDoc->formatOutput = true;
             FileSystemService::saveDomDocument($newDoc, $outputPath);
             FileSystemService::addFileToZipArchive($zipArchive, $outputPath, $archivePath);
@@ -210,6 +210,7 @@ class DataArchiverService {
         $langElem->appendChild($newDoc->createTextNode($langStr));
         $datasetElem->appendChild($langElem);
         $abstractElem = $newDoc->createElement('abstract');
+        unset($searchTermsArr['tableIndex'], $searchTermsArr['listIndex'], $searchTermsArr['mapIndex']);
         if((int)$searchTermsArr['collid'] > 0){
             if((new SearchService)->getCollectionDataDownloadSearch($searchTermsArr)){
                 $abstractElem->appendChild($newDoc->createTextNode("\n" . 'The entire data download for ' . $collectionData[$searchTermsArr['collid']]['collectionname'] . "\n"));
@@ -384,7 +385,7 @@ class DataArchiverService {
                 $addressElem = $newDoc->createElement('address');
                 foreach($emlArr['contact']['addr'] as $aKey => $aVal){
                     $childAddrElem = $newDoc->createElement($aKey);
-                    $childAddrElem->appendChild($newDoc->createTextNode($aVal));
+                    $childAddrElem->appendChild($newDoc->createTextNode($aVal ?: ''));
                     $addressElem->appendChild($childAddrElem);
                 }
                 $contactElem->appendChild($addressElem);

@@ -26,6 +26,7 @@ class SearchService {
     public function getCollectionDataDownloadSearch($searchTermsArr): bool
     {
         $returnVal = false;
+        unset($searchTermsArr['tableIndex'], $searchTermsArr['listIndex'], $searchTermsArr['mapIndex']);
         if(
             array_key_exists('collid', $searchTermsArr) &&
             (int)$searchTermsArr['collid'] > 0 &&
