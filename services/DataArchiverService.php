@@ -210,23 +210,19 @@ class DataArchiverService {
         $langElem->appendChild($newDoc->createTextNode($langStr));
         $datasetElem->appendChild($langElem);
         $abstractElem = $newDoc->createElement('abstract');
-        $abstractElem->appendChild($newDoc->createElement('br'));
         if((int)$searchTermsArr['collid'] > 0){
             if((new SearchService)->getCollectionDataDownloadSearch($searchTermsArr)){
-                $abstractElem->appendChild($newDoc->createTextNode('The entire data download for ' . $collectionData[$searchTermsArr['collid']]['collectionname']));
+                $abstractElem->appendChild($newDoc->createTextNode("\n" . 'The entire data download for ' . $collectionData[$searchTermsArr['collid']]['collectionname'] . "\n"));
             }
             else{
-                $abstractElem->appendChild($newDoc->createTextNode('A subset of the data for ' . $collectionData[$searchTermsArr['collid']]['collectionname'] . ' matching the query:'));
-                $abstractElem->appendChild($newDoc->createElement('br'));
-                $abstractElem->appendChild($newDoc->createTextNode(json_encode($searchTermsArr, JSON_PRETTY_PRINT)));
+                $abstractElem->appendChild($newDoc->createTextNode("\n" . 'A subset of the data for ' . $collectionData[$searchTermsArr['collid']]['collectionname'] . ' matching the query:'));
+                $abstractElem->appendChild($newDoc->createTextNode("\n" . json_encode($searchTermsArr, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n"));
             }
         }
         else{
-            $abstractElem->appendChild($newDoc->createTextNode('A dataset containing all data available in the ' . $GLOBALS['DEFAULT_TITLE'] . ' portal matching the query:'));
-            $abstractElem->appendChild($newDoc->createElement('br'));
-            $abstractElem->appendChild($newDoc->createTextNode(json_encode($searchTermsArr, JSON_PRETTY_PRINT)));
+            $abstractElem->appendChild($newDoc->createTextNode("\n" . 'A dataset containing all data available in the ' . $GLOBALS['DEFAULT_TITLE'] . ' portal matching the query:'));
+            $abstractElem->appendChild($newDoc->createTextNode("\n" . json_encode($searchTermsArr, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n"));
         }
-        $abstractElem->appendChild($newDoc->createElement('br'));
         $datasetElem->appendChild($abstractElem);
         $contactElem = $newDoc->createElement('contact');
         $contactIndNameElem = $newDoc->createElement('individualName');
