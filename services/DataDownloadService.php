@@ -90,23 +90,23 @@ class DataDownloadService {
         $locationFieldArr = array();
         $occurrenceFieldArr = array();
         foreach($collectionData as $data) {
-            if($data['configjson']){
-                if(array_key_exists('eventMofExtension', $data['configjson']) && array_key_exists('dataFields', $data['configjson']['eventMofExtension']) && count($data['configjson']['eventMofExtension']['dataFields']) > 0){
-                    foreach(array_keys($data['configjson']['eventMofExtension']['dataFields']) as $field) {
+            if($data['configuredData']){
+                if(array_key_exists('eventMofExtension', $data['configuredData']) && array_key_exists('dataFields', $data['configuredData']['eventMofExtension']) && count($data['configuredData']['eventMofExtension']['dataFields']) > 0){
+                    foreach(array_keys($data['configuredData']['eventMofExtension']['dataFields']) as $field) {
                         if(!in_array($field, $eventFieldArr, true) && !in_array($field, $locationFieldArr, true) && !in_array($field, $occurrenceFieldArr, true)){
                             $eventFieldArr[] = $field;
                         }
                     }
                 }
-                if(array_key_exists('locationMofExtension', $data['configjson']) && array_key_exists('dataFields', $data['configjson']['locationMofExtension']) && count($data['configjson']['locationMofExtension']['dataFields']) > 0){
-                    foreach(array_keys($data['configjson']['locationMofExtension']['dataFields']) as $field) {
+                if(array_key_exists('locationMofExtension', $data['configuredData']) && array_key_exists('dataFields', $data['configuredData']['locationMofExtension']) && count($data['configuredData']['locationMofExtension']['dataFields']) > 0){
+                    foreach(array_keys($data['configuredData']['locationMofExtension']['dataFields']) as $field) {
                         if(!in_array($field, $eventFieldArr, true) && !in_array($field, $locationFieldArr, true) && !in_array($field, $occurrenceFieldArr, true)){
                             $locationFieldArr[] = $field;
                         }
                     }
                 }
-                if(array_key_exists('occurrenceMofExtension', $data['configjson']) && array_key_exists('dataFields', $data['configjson']['occurrenceMofExtension']) && count($data['configjson']['occurrenceMofExtension']['dataFields']) > 0){
-                    foreach(array_keys($data['configjson']['occurrenceMofExtension']['dataFields']) as $field) {
+                if(array_key_exists('occurrenceMofExtension', $data['configuredData']) && array_key_exists('dataFields', $data['configuredData']['occurrenceMofExtension']) && count($data['configuredData']['occurrenceMofExtension']['dataFields']) > 0){
+                    foreach(array_keys($data['configuredData']['occurrenceMofExtension']['dataFields']) as $field) {
                         if(!in_array($field, $eventFieldArr, true) && !in_array($field, $locationFieldArr, true) && !in_array($field, $occurrenceFieldArr, true)){
                             $occurrenceFieldArr[] = $field;
                         }
@@ -984,7 +984,7 @@ class DataDownloadService {
                             }
                             if(($localitySecurity && $rareSpReader) || !$localitySecurity){
                                 $mofFieldData = array();
-                                $collConfigData = (array_key_exists('configjson', $collectionData[$row['collid']]) && $collectionData[$row['collid']]['configjson']) ? $collectionData[$row['collid']]['configjson'] : array();
+                                $collConfigData = (array_key_exists('configuredData', $collectionData[$row['collid']]) && $collectionData[$row['collid']]['configuredData']) ? $collectionData[$row['collid']]['configuredData'] : array();
                                 $mofField = $options['schema'] === 'dwc' ? $row['measurementtype'] : $row['field'];
                                 if($collConfigData){
                                     if($core === 'occurrence'){
