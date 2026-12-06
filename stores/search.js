@@ -620,17 +620,19 @@ const useSearchStore = Pinia.defineStore('search', {
             localStorage.setItem('searchTermsArr', JSON.stringify(searchTermsArr));
         },
         processDownloadRequest(options, callback){
-            if(options.schema === 'image'){
-                options.filename = 'media_data_';
+            if(options.type === 'zip'){
+                options.filename = 'data_archive_';
             }
             else{
-                options.filename = 'occurrence_data_';
-            }
-            if(options.type === 'zip'){
-                options.filename += 'DwCA_';
-            }
-            else if(options.type === 'fasta'){
-                options.filename += 'FASTA_';
+                if(options.schema === 'image'){
+                    options.filename = 'media_data_';
+                }
+                else{
+                    options.filename = 'occurrence_data_';
+                }
+                if(options.type === 'fasta'){
+                    options.filename += 'FASTA_';
+                }
             }
             options.filename += this.getDateTimeString;
             const formData = new FormData();
@@ -840,7 +842,7 @@ const useSearchStore = Pinia.defineStore('search', {
             options['index'] = this.occidLoadingIndex.toString();
             formData.append('starr', this.getSearchTermsJson);
             formData.append('options', JSON.stringify(options));
-            formData.append('action', 'getSearchOccidArr');
+            formData.append('action', 'getSearchIdArr');
             fetch(searchServiceApiUrl, {
                 method: 'POST',
                 body: formData
