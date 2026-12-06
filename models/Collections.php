@@ -167,34 +167,50 @@ class Collections {
     {
         $retArr = array();
         if(count($collidArr) > 0){
-            $fieldNameArr = (new DbService)->getSqlFieldNameArrFromFieldData($this->fields);
-            $sql = 'SELECT ' . implode(',', $fieldNameArr) . ' FROM omcollections '.
-                'WHERE collid IN(' . implode(',', $collidArr) . ') ';
+            $fieldNameArr = (new DbService)->getSqlFieldNameArrFromFieldData($this->fields, 'c');
+            $fieldNameArr = array_merge($fieldNameArr, array('s.uploaddate', 's.recordcnt', 's.georefcnt', 's.familycnt', 's.genuscnt', 's.speciescnt',
+                's.dynamicproperties', 'i.institutionname', 'i.institutionname2', 'i.address1', 'i.address2', 'i.city', 'i.stateprovince', 'i.postalcode', 'i.country'));
+            $sql = 'SELECT ' . implode(',', $fieldNameArr) . ' '.
+                'FROM omcollections AS c LEFT JOIN omcollectionstats AS s ON c.collid = s.collid '.
+                'LEFT JOIN institutions AS i ON c.iid = i.iid '.
+                'WHERE c.collid IN(' . implode(',', $collidArr) . ') ';
             if(!$GLOBALS['IS_ADMIN']){
-                $sql .= 'AND (ispublic = 1';
+                $sql .= 'AND (c.ispublic = 1';
                 if($GLOBALS['PERMITTED_COLLECTIONS']){
-                    $sql .= ' OR collid IN(' . implode(',', $GLOBALS['PERMITTED_COLLECTIONS']) . ')';
+                    $sql .= ' OR c.collid IN(' . implode(',', $GLOBALS['PERMITTED_COLLECTIONS']) . ')';
                 }
                 $sql .= ') ';
             }
+            $sql .= 'ORDER BY c.collectionname ';
             //error_log($sql);
             if($result = $this->conn->query($sql)){
                 $fields = mysqli_fetch_fields($result);
                 $rows = $result->fetch_all(MYSQLI_ASSOC);
                 $result->free();
                 foreach($rows as $index => $row){
+                    $uDate = null;
                     if(!array_key_exists($row['collid'], $retArr)){
                         $retArr[$row['collid']] = array();
+                        $retArr[$row['collid']]['configuredData'] = null;
                     }
                     foreach($fields as $val){
                         $name = $val->name;
                         if($name === 'configjson' && $row[$name]){
-                            $retArr[$row['collid']][$name] = json_decode($row[$name], true);
+                            $retArr[$row['collid']]['configuredData'] = json_decode($row[$name], true);
                         }
                         else{
                             $retArr[$row['collid']][$name] = $row[$name];
                         }
                     }
+                    if($row['uploaddate']){
+                        $uDate = $row['uploaddate'];
+                        $month = substr($uDate,5,2);
+                        $day = substr($uDate,8,2);
+                        $year = substr($uDate,0,4);
+                        $uDate = date('j F Y', mktime(0,0,0, $month, $day, $year));
+                    }
+                    $retArr[$row['collid']]['uploaddate'] = $uDate;
+                    $retArr[$row['collid']]['countrycode'] = $retArr[$row['collid']]['country'] ? (new Geography)->getCountryIsoFromName(DataUtilitiesService::normalizeCountryName($retArr[$row['collid']]['country'])) : null;
                     unset($rows[$index]);
                 }
             }
@@ -256,40 +272,8 @@ class Collections {
 
     public function getCollectionInfoArr($collId): array
     {
-        $retArr = array();
-        $retArr['configuredData'] = null;
-        $uDate = null;
-        $fieldNameArr = (new DbService)->getSqlFieldNameArrFromFieldData($this->fields, 'c');
-        $fieldNameArr = array_merge($fieldNameArr, array('s.uploaddate', 's.recordcnt', 's.georefcnt', 's.familycnt', 's.genuscnt', 's.speciescnt',
-            's.dynamicproperties', 'i.institutionname', 'i.institutionname2', 'i.address1', 'i.address2', 'i.city', 'i.stateprovince', 'i.postalcode', 'i.country'));
-        $sql = 'SELECT ' . implode(',', $fieldNameArr) . ' '.
-            'FROM omcollections AS c LEFT JOIN omcollectionstats AS s ON c.collid = s.collid '.
-            'LEFT JOIN institutions AS i ON c.iid = i.iid '.
-            'WHERE c.collid = ' . (int)$collId . ' ';
-        if($result = $this->conn->query($sql)){
-            $fields = mysqli_fetch_fields($result);
-            $row = $result->fetch_array(MYSQLI_ASSOC);
-            $result->free();
-            if($row){
-                foreach($fields as $val){
-                    $name = $val->name;
-                    if($name === 'configjson' && $row[$name]){
-                        $retArr['configuredData'] = json_decode($row[$name], true);
-                    }
-                    $retArr[$name] = $row[$name];
-                }
-                if($row['uploaddate']){
-                    $uDate = $row['uploaddate'];
-                    $month = substr($uDate,5,2);
-                    $day = substr($uDate,8,2);
-                    $year = substr($uDate,0,4);
-                    $uDate = date('j F Y', mktime(0,0,0, $month, $day, $year));
-                }
-                $retArr['uploaddate'] = $uDate;
-                $retArr['countrycode'] = $retArr['country'] ? (new Geography)->getCountryIsoFromName(DataUtilitiesService::normalizeCountryName($retArr['country'])) : null;
-            }
-        }
-        return $retArr;
+        $retArr = $this->getCollectionDataFromCollidArr(array($collId));
+        return $retArr[$collId];
     }
 
     public function getCollectionLabelFromData($data): string
@@ -385,6 +369,67 @@ class Collections {
             }
         }
         return $permissionArr;
+    }
+
+    public function getCollectionRecordIdArrs($collid): array
+    {
+        $returnArr = array(
+            'occid' => array(),
+            'eventid' => array(),
+            'locationid' => array()
+        );
+        $loadingIndex = 0;
+        $numRows = 0;
+        do {
+            $startIndex = $loadingIndex * 250000;
+            $sql = 'SELECT occid FROM omoccurrences WHERE collid = ' . (int)$collid . ' LIMIT ' . $startIndex . ', 250000 ';
+            if($result = $this->conn->query($sql)){
+                $rows = $result->fetch_all(MYSQLI_ASSOC);
+                $numRows = $result->num_rows;
+                $result->free();
+                foreach($rows as $rIndex => $row){
+                    $returnArr['occid'][] = $row['occid'];
+                    unset($rows[$rIndex]);
+                }
+            }
+            $loadingIndex++;
+        }
+        while($numRows === 250000);
+        $loadingIndex = 0;
+        $numRows = 0;
+        do {
+            $startIndex = $loadingIndex * 250000;
+            $sql = 'SELECT eventid FROM omoccurcollectingevents WHERE collid = ' . (int)$collid . ' LIMIT ' . $startIndex . ', 250000 ';
+            if($result = $this->conn->query($sql)){
+                $rows = $result->fetch_all(MYSQLI_ASSOC);
+                $numRows = $result->num_rows;
+                $result->free();
+                foreach($rows as $rIndex => $row){
+                    $returnArr['eventid'][] = $row['eventid'];
+                    unset($rows[$rIndex]);
+                }
+            }
+            $loadingIndex++;
+        }
+        while($numRows === 250000);
+        $loadingIndex = 0;
+        $numRows = 0;
+        do {
+            $startIndex = $loadingIndex * 250000;
+            $sql = 'SELECT locationid FROM omoccurlocations WHERE collid = ' . (int)$collid . ' LIMIT ' . $startIndex . ', 250000 ';
+            if($result = $this->conn->query($sql)){
+                $rows = $result->fetch_all(MYSQLI_ASSOC);
+                $numRows = $result->num_rows;
+                $result->free();
+                foreach($rows as $rIndex => $row){
+                    $returnArr['locationid'][] = $row['locationid'];
+                    unset($rows[$rIndex]);
+                }
+            }
+            $loadingIndex++;
+        }
+        while($numRows === 250000);
+        return $returnArr;
     }
 
     public function getGeographicDistributionData($collId, $country = null, $state = null): array

@@ -711,13 +711,13 @@ const useOccurrenceStore = Pinia.defineStore('occurrence', {
         getFieldCalculationValue(calculationObj) {
             if(calculationObj['type'] === 'value'){
                 if(calculationObj.hasOwnProperty('field')){
-                    if(this.getEventMofData.hasOwnProperty(calculationObj['field']) && this.getEventMofData[calculationObj['field']]){
+                    if(this.getEventMofData && this.getEventMofData.hasOwnProperty(calculationObj['field']) && this.getEventMofData[calculationObj['field']]){
                         return Number(this.getEventMofData[calculationObj['field']]);
                     }
-                    else if(this.getLocationMofData.hasOwnProperty(calculationObj['field']) && this.getLocationMofData[calculationObj['field']]){
+                    else if(this.getLocationMofData && this.getLocationMofData.hasOwnProperty(calculationObj['field']) && this.getLocationMofData[calculationObj['field']]){
                         return Number(this.getLocationMofData[calculationObj['field']]);
                     }
-                    else if(this.getOccurrenceMofData.hasOwnProperty(calculationObj['field']) && this.getOccurrenceMofData[calculationObj['field']]){
+                    else if(this.getOccurrenceMofData && this.getOccurrenceMofData.hasOwnProperty(calculationObj['field']) && this.getOccurrenceMofData[calculationObj['field']]){
                         return Number(this.getOccurrenceMofData[calculationObj['field']]);
                     }
                     else{

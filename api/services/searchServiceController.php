@@ -10,8 +10,8 @@ $stArr = array_key_exists('starr', $_POST) ? json_decode($_POST['starr'], true) 
 
 if($action && $options && $stArr && SanitizerService::validateInternalRequest()){
     $searchService = new SearchService();
-    if($action === 'getSearchOccidArr'){
-        echo json_encode($searchService->getSearchOccidArr($stArr, $options));
+    if($action === 'getSearchIdArr'){
+        echo json_encode($searchService->getSearchIdArr($stArr, $options));
     }
     elseif($action === 'getSearchImgidArr'){
         echo json_encode($searchService->getSearchImgidArr($stArr, $options));
