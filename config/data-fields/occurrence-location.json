@@ -19,6 +19,10 @@
         "label": "Location Name",
         "dataType": "string",
         "length": 255,
+        "source": "https://dwc.tdwg.org/terms/#dwc:namedPlace",
+        "definition": "The full, unabbreviated name of a geographic location not otherwise categorized by a dcterms:Location property that is naturally occurring or anthropogenic in origin within a historical, administrative, or cultural context in which a dcterms:Location occurs.",
+        "comments": "Recommended best practice is to leave this field blank if the dcterms:Location spans multiple entities or may be in multiple possible entities that meet the term definition. For named places represented as URIs or global unique identifiers, please use dwc:locationID.",
+        "examples": "11th Level, Bergwerksglücker Lode, Wiemannsbucht Mine | Craigleith Quarry | Red Cloud Mine | NEON Niwot Ridge Mountain Research Station (NIWO) | Hagerman Fossil Beds | Mauna Kea",
         "key": "locationname"
     },
     "locationcode": {
@@ -27,6 +31,10 @@
         "label": "Location Code",
         "dataType": "string",
         "length": 50,
+        "source": "https://dwc.tdwg.org/terms/#dwc:siteNumber",
+        "definition": "An identifier for a named site.",
+        "comments": "Usually an institutional identifier for a specific named place as opposed to dwc:locationID, which is an identifier for the entire set of distinct information for an instance of dcterms:Location. This term differs from dwc:fieldNumber in that dwc:siteNumber is not related strictly to one dwc:Event. This term has an equivalent in the dwciri: namespace that allows only an IRI as a value, whereas this term allows for any string literal value.",
+        "examples": "USGS CENO LOC 21387 | UCM 2025001",
         "key": "locationcode"
     },
     "island": {

@@ -23,18 +23,52 @@ class SearchService {
         $this->conn->close();
     }
 
-    public function getSearchOccidArr($searchTermsArr, $options, $downloadData = null): array
+    public function getCollectionDataDownloadSearch($searchTermsArr): bool
+    {
+        $returnVal = false;
+        unset($searchTermsArr['tableIndex'], $searchTermsArr['listIndex'], $searchTermsArr['mapIndex']);
+        if(
+            array_key_exists('collid', $searchTermsArr) &&
+            (int)$searchTermsArr['collid'] > 0 &&
+            !$searchTermsArr['typestatus'] &&
+            !$searchTermsArr['hasaudio'] &&
+            !$searchTermsArr['hasimages'] &&
+            !$searchTermsArr['hasvideo'] &&
+            !$searchTermsArr['hasmedia'] &&
+            !$searchTermsArr['hasgenetic'] &&
+            !$searchTermsArr['withoutimages'] &&
+            count($searchTermsArr) === 16 &&
+            count($searchTermsArr['db']) === 0 &&
+            count($searchTermsArr['advanced']) === 0 &&
+            count($searchTermsArr['mofextension']) === 0
+        ){
+            $returnVal = true;
+        }
+        return $returnVal;
+    }
+
+    public function getSearchIdArr($searchTermsArr, $options, $downloadData = null): array
     {
         $returnArr = array();
         if($downloadData){
             $returnArr['occid'] = array();
             $returnArr['collid'] = array();
+            if($downloadData === 'zip'){
+                $returnArr['eventid'] = array();
+                $returnArr['locationid'] = array();
+            }
         }
         if($searchTermsArr && $options){
             $sqlWhere = $this->prepareOccurrenceWhereSql($searchTermsArr, ($options['schema'] === 'image'));
             if($sqlWhere){
                 if($downloadData){
-                    $sql = 'SELECT o.occid, o.collid ';
+                    $sql = 'SELECT o.occid, o.collid';
+                    if($downloadData === 'zip'){
+                        $sql .= ', o.eventid, o.locationid ';
+                    }
+                    else{
+                        $sql .= ' ';
+                    }
                 }
                 else{
                     $sql = 'SELECT o.occid ';
@@ -62,6 +96,14 @@ class SearchService {
                             $returnArr['occid'][] = $row['occid'];
                             if(!in_array($row['collid'], $returnArr['collid'], true)){
                                 $returnArr['collid'][] = $row['collid'];
+                            }
+                            if($downloadData === 'zip'){
+                                if((int)$row['eventid'] > 0 && !in_array($row['eventid'], $returnArr['eventid'], true)){
+                                    $returnArr['eventid'][] = $row['eventid'];
+                                }
+                                if((int)$row['locationid'] > 0 && !in_array($row['locationid'], $returnArr['locationid'], true)){
+                                    $returnArr['locationid'][] = $row['locationid'];
+                                }
                             }
                         }
                         else{
@@ -1152,6 +1194,11 @@ class SearchService {
                 'LEFT JOIN omcollections AS c ON o.collid = c.collid '.
                 'LEFT JOIN taxa AS t ON i.tid = t.tid ';
         }
+        elseif($schema === 'media'){
+            $returnStr = 'FROM media AS m LEFT JOIN omoccurrences AS o ON m.occid = o.occid '.
+                'LEFT JOIN omcollections AS c ON o.collid = c.collid '.
+                'LEFT JOIN taxa AS t ON m.tid = t.tid ';
+        }
         else{
             $returnStr = 'FROM omoccurrences AS o LEFT JOIN omcollections AS c ON o.collid = c.collid '.
                 'LEFT JOIN taxa AS t ON o.tid = t.TID ';
@@ -1187,7 +1234,7 @@ class SearchService {
         if($schema === 'image'){
             $fieldNameArr = array('i.imgid', 't.tid', 't.sciname', 'i.url', 'i.thumbnailurl', 'i.originalurl', 'i.caption',
                 'i.photographer', 'i.alttext', 'i.owner', 'i.sourceurl', 'i.referenceurl', 'i.copyright', 'i.rights', 'i.locality',
-                'i.notes', 'i.anatomy', 'i.dynamicproperties', 'i.sortsequence', 'o.occid', 'o.stateprovince', 'o.catalognumber',
+                'i.notes', 'i.anatomy', 'i.sortsequence', 'o.occid', 'o.stateprovince', 'o.catalognumber',
                 'o.localitysecurity');
         }
         elseif($schema === 'taxa'){
