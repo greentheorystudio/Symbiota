@@ -6,9 +6,15 @@ $collid = array_key_exists('collid', $_REQUEST) ? (int)$_REQUEST['collid'] : 0;
 $domain = (array_key_exists('domain', $_REQUEST) && $_REQUEST['domain']) ? htmlspecialchars((string)$_REQUEST['domain']) : '';
 $term = (array_key_exists('term', $_REQUEST) && $_REQUEST['term']) ? htmlspecialchars((string)$_REQUEST['term']) : '';
 
+if(str_contains($domain, '--')){
+    $domainParts = explode('--', $domain);
+    [$domain, $term] = $domainParts;
+}
+
 $availableDomains = array(
     'occurrence',
     'occurrence-determination',
+    'measurement-or-fact',
     'media',
     'occurrence-genetic',
     'occurrence-collecting-event',
@@ -200,6 +206,7 @@ if($domain && !in_array($domain, $availableDomains, true)){
                     const globalDomainOptionsArr = Vue.ref([
                         {value: 'occurrence', label: 'Occurrence'},
                         {value: 'occurrence-determination', label: 'Determination'},
+                        {value: 'measurement-or-fact', label: 'Measurement or Fact'},
                         {value: 'media', label: 'Media'},
                         {value: 'occurrence-genetic', label: 'Genetic'},
                         {value: 'occurrence-collecting-event', label: 'Event'},
