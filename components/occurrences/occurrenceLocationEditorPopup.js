@@ -41,8 +41,10 @@ const occurrenceLocationEditorPopup = {
                 </div>
             </q-card>
         </q-dialog>
+        <confirmation-popup ref="confirmationPopupRef"></confirmation-popup>
     `,
     components: {
+        'confirmation-popup': confirmationPopup,
         'location-field-module': locationFieldModule,
         'text-field-input-element': textFieldInputElement
     },
@@ -51,6 +53,7 @@ const occurrenceLocationEditorPopup = {
         const occurrenceStore = useOccurrenceStore();
 
         const collectingEventArr = Vue.computed(() => occurrenceStore.getLocationCollectingEventArr);
+        const confirmationPopupRef = Vue.ref(null);
         const contentRef = Vue.ref(null);
         const contentStyle = Vue.ref(null);
         const editsExist = Vue.computed(() => occurrenceStore.getLocationEditsExist);
@@ -71,14 +74,19 @@ const occurrenceLocationEditorPopup = {
         }
 
         function deleteLocation() {
-            occurrenceStore.deleteLocationRecord((res) => {
-                if(res === 1){
-                    context.emit('close:popup');
+            const confirmText = 'Are you sure you want to delete this location? This action cannot be undone.';
+            confirmationPopupRef.value.openPopup(confirmText, {cancel: true, falseText: 'No', trueText: 'Yes', callback: (val) => {
+                if(val){
+                    occurrenceStore.deleteLocationRecord((res) => {
+                        if(res === 1){
+                            context.emit('close:popup');
+                        }
+                        else{
+                            showNotification('negative', 'There was an error while deleting the location');
+                        }
+                    });
                 }
-                else{
-                    showNotification('negative', 'There was an error while deleting the location');
-                }
-            });
+            }});
         }
 
         function saveLocationEdits() {
@@ -113,6 +121,7 @@ const occurrenceLocationEditorPopup = {
 
         return {
             collectingEventArr,
+            confirmationPopupRef,
             contentRef,
             contentStyle,
             editsExist,
