@@ -2,8 +2,7 @@
 include_once(__DIR__ . '/../models/Collections.php');
 include_once(__DIR__ . '/../models/Configurations.php');
 include_once(__DIR__ . '/../models/Permissions.php');
-include_once(__DIR__ . '/DarwinCoreFieldDefinitionService.php');
-include_once(__DIR__ . '/DataDownloadService.php');
+include_once(__DIR__ . '/DataArchiverDownloadService.php');
 include_once(__DIR__ . '/DbService.php');
 include_once(__DIR__ . '/FileSystemService.php');
 include_once(__DIR__ . '/SanitizerService.php');
@@ -66,14 +65,14 @@ class DataArchiverService {
             $zipArchive = FileSystemService::initializeNewZipArchive();
             if(FileSystemService::createNewZipArchive($zipArchive, $archiveFilePath)){
                 if(count($idArr['occid']) > 0){
-                    $data = (new DataDownloadService)->writeArchiveOccurrenceFile($targetPath, $collectionData, $urlPathPrefix, $rareSpCollidAccessArr, $idArr['occid'], $options);
+                    $data = (new DataArchiverDownloadService)->writeArchiveOccurrenceFile($targetPath, $collectionData, $urlPathPrefix, $rareSpCollidAccessArr, $idArr['occid'], $options);
                     if($data['filepath']){
                         $dataFilepathArr['occurrence']['filepath'] = $data['filepath'];
                         $dataFilepathArr['occurrence']['fields'] = $data['fields'];
                         FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['occurrence']['filepath']);
                     }
                     if($options['media']){
-                        $data = (new DataDownloadService)->writeArchiveMediaFile($targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
+                        $data = (new DataArchiverDownloadService)->writeArchiveMediaFile($targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
                         if($data['filepath']){
                             $dataFilepathArr['media']['filepath'] = $data['filepath'];
                             $dataFilepathArr['media']['fields'] = $data['fields'];
@@ -81,7 +80,7 @@ class DataArchiverService {
                         }
                     }
                     if($options['identifications']){
-                        $data = (new DataDownloadService)->writeArchiveDeterminationFile($targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
+                        $data = (new DataArchiverDownloadService)->writeArchiveDeterminationFile($targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
                         if($data['filepath']){
                             $dataFilepathArr['determination']['filepath'] = $data['filepath'];
                             $dataFilepathArr['determination']['fields'] = $data['fields'];
@@ -89,7 +88,7 @@ class DataArchiverService {
                         }
                     }
                     if($options['genetic']){
-                        $data = (new DataDownloadService)->writeArchiveGeneticFile($targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
+                        $data = (new DataArchiverDownloadService)->writeArchiveGeneticFile($targetPath, $idArr['occid'], $options, $rareSpCollidAccessArr);
                         if($data['filepath']){
                             $dataFilepathArr['genetic']['filepath'] = $data['filepath'];
                             $dataFilepathArr['genetic']['fields'] = $data['fields'];
@@ -97,7 +96,7 @@ class DataArchiverService {
                         }
                     }
                     if($options['mof']){
-                        $data = (new DataDownloadService)->writeArchiveMofFile('occurrence', $targetPath, $idArr['occid'], $collectionData, $options, $rareSpCollidAccessArr);
+                        $data = (new DataArchiverDownloadService)->writeArchiveMofFile('occurrence', $targetPath, $idArr['occid'], $collectionData, $options, $rareSpCollidAccessArr);
                         if($data['filepath']){
                             $dataFilepathArr['occurrence-mof']['filepath'] = $data['filepath'];
                             $dataFilepathArr['occurrence-mof']['fields'] = $data['fields'];
@@ -106,14 +105,14 @@ class DataArchiverService {
                     }
                 }
                 if(count($idArr['eventid']) > 0){
-                    $data = (new DataDownloadService)->writeArchiveEventsFile($targetPath, $rareSpCollidAccessArr, $idArr['eventid'], $options);
+                    $data = (new DataArchiverDownloadService)->writeArchiveEventsFile($targetPath, $rareSpCollidAccessArr, $idArr['eventid'], $options);
                     if($data['filepath']){
                         $dataFilepathArr['event']['filepath'] = $data['filepath'];
                         $dataFilepathArr['event']['fields'] = $data['fields'];
                         FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['event']['filepath']);
                     }
                     if($options['mof']){
-                        $data = (new DataDownloadService)->writeArchiveMofFile('event', $targetPath, $idArr['eventid'], $collectionData, $options, $rareSpCollidAccessArr);
+                        $data = (new DataArchiverDownloadService)->writeArchiveMofFile('event', $targetPath, $idArr['eventid'], $collectionData, $options, $rareSpCollidAccessArr);
                         if($data['filepath']){
                             $dataFilepathArr['event-mof']['filepath'] = $data['filepath'];
                             $dataFilepathArr['event-mof']['fields'] = $data['fields'];
@@ -122,14 +121,14 @@ class DataArchiverService {
                     }
                 }
                 if(count($idArr['locationid']) > 0){
-                    $data = (new DataDownloadService)->writeArchiveLocationsFile($targetPath, $rareSpCollidAccessArr, $idArr['locationid'], $options);
+                    $data = (new DataArchiverDownloadService)->writeArchiveLocationsFile($targetPath, $rareSpCollidAccessArr, $idArr['locationid'], $options);
                     if($data['filepath']){
                         $dataFilepathArr['location']['filepath'] = $data['filepath'];
                         $dataFilepathArr['location']['fields'] = $data['fields'];
                         FileSystemService::addFileToZipArchive($zipArchive, $dataFilepathArr['location']['filepath']);
                     }
                     if($options['mof']){
-                        $data = (new DataDownloadService)->writeArchiveMofFile('location', $targetPath, $idArr['locationid'], $collectionData, $options, $rareSpCollidAccessArr);
+                        $data = (new DataArchiverDownloadService)->writeArchiveMofFile('location', $targetPath, $idArr['locationid'], $collectionData, $options, $rareSpCollidAccessArr);
                         if($data['filepath']){
                             $dataFilepathArr['location-mof']['filepath'] = $data['filepath'];
                             $dataFilepathArr['location-mof']['fields'] = $data['fields'];
