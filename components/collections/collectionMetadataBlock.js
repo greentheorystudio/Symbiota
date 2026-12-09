@@ -1,4 +1,10 @@
 const collectionMetadataBlock = {
+    props: {
+        collectionData: {
+            type: Object,
+            default: {}
+        }
+    },
     template: `
         <div class="column">
             <div v-if="collectionData['fulldescription']" v-html="collectionData['fulldescription']"></div>
@@ -103,20 +109,27 @@ const collectionMetadataBlock = {
             </div>
         </div>
     `,
-    setup() {
+    setup(props) {
         const { hideWorking, showWorking } = useCore();
         const baseStore = useBaseStore();
-        const collectionStore = useCollectionStore();
         const searchStore = useSearchStore();
 
         const clientRoot = baseStore.getClientRoot;
-        const collectionData = Vue.computed(() => collectionStore.getCollectionData);
         const dataTermsExist = Vue.computed(() => {
-            return (Object.keys(eventDataFields.value).length > 0 || Object.keys(locationDataFields.value).length > 0 || Object.keys(occurrenceDataFields.value).length > 0);
+            let returnVal = false;
+            if(props.collectionData['configjson']){
+                if(props.collectionData['configjson'].hasOwnProperty('locationMofExtension') && Object.keys(props.collectionData['configjson']['locationMofExtension']['dataFields']).length > 0){
+                    returnVal = true;
+                }
+                if(props.collectionData['configjson'].hasOwnProperty('eventMofExtension') && Object.keys(props.collectionData['configjson']['eventMofExtension']['dataFields']).length > 0){
+                    returnVal = true;
+                }
+                if(props.collectionData['configjson'].hasOwnProperty('occurrenceMofExtension') && Object.keys(props.collectionData['configjson']['occurrenceMofExtension']['dataFields']).length > 0){
+                    returnVal = true;
+                }
+            }
+            return returnVal;
         });
-        const eventDataFields = Vue.computed(() => collectionStore.getEventMofDataFields);
-        const locationDataFields = Vue.computed(() => collectionStore.getLocationMofDataFields);
-        const occurrenceDataFields = Vue.computed(() => collectionStore.getOccurrenceMofDataFields);
         const rightsTerms = baseStore.getRightsTerms;
 
         function processLiveDataDownload(collid){
@@ -150,7 +163,6 @@ const collectionMetadataBlock = {
 
         return {
             clientRoot,
-            collectionData,
             dataTermsExist,
             rightsTerms,
             processLiveDataDownload
