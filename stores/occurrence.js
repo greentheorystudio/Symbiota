@@ -975,7 +975,7 @@ const useOccurrenceStore = Pinia.defineStore('occurrence', {
                             if(newValue && this.collectionStore.getEventMofCalculatedDataFields[fieldName].hasOwnProperty('roundValue')){
                                 newValue = newValue.toFixed(Number(this.collectionStore.getEventMofCalculatedDataFields[fieldName]['roundValue']));
                             }
-                            this.updateEventMofEditData(fieldName, newValue);
+                            this.updateEventMofEditData(fieldName, newValue.toString());
                         }
                         else{
                             this.updateEventMofEditData(fieldName, null);
@@ -991,7 +991,7 @@ const useOccurrenceStore = Pinia.defineStore('occurrence', {
                             if(newValue && this.collectionStore.getLocationMofCalculatedDataFields[fieldName].hasOwnProperty('roundValue')){
                                 newValue = newValue.toFixed(Number(this.collectionStore.getLocationMofCalculatedDataFields[fieldName]['roundValue']));
                             }
-                            this.updateLocationMofEditData(fieldName, newValue);
+                            this.updateLocationMofEditData(fieldName, newValue.toString());
                         }
                         else{
                             this.updateLocationMofEditData(fieldName, null);
@@ -1007,7 +1007,7 @@ const useOccurrenceStore = Pinia.defineStore('occurrence', {
                             if(newValue && this.collectionStore.getOccurrenceMofCalculatedDataFields[fieldName].hasOwnProperty('roundValue')){
                                 newValue = newValue.toFixed(Number(this.collectionStore.getOccurrenceMofCalculatedDataFields[fieldName]['roundValue']));
                             }
-                            this.updateOccurrenceMofEditData(fieldName, newValue);
+                            this.updateOccurrenceMofEditData(fieldName, newValue.toString());
                         }
                         else{
                             this.updateOccurrenceMofEditData(fieldName, null);

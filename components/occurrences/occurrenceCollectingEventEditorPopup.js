@@ -49,9 +49,11 @@ const occurrenceCollectingEventEditorPopup = {
                 ></occurrence-collecting-event-transfer-popup>
             </template>
         </q-dialog>
+        <confirmation-popup ref="confirmationPopupRef"></confirmation-popup>
     `,
     components: {
         'collecting-event-field-module': collectingEventFieldModule,
+        'confirmation-popup': confirmationPopup,
         'occurrence-collecting-event-transfer-popup': occurrenceCollectingEventTransferPopup,
         'text-field-input-element': textFieldInputElement
     },
@@ -61,6 +63,7 @@ const occurrenceCollectingEventEditorPopup = {
 
         const collectingEventCollectionArr = Vue.computed(() => occurrenceStore.getCollectingEventCollectionArr);
         const collectingEventReplicateTaxaCnt = Vue.computed(() => occurrenceStore.getCollectingEventReplicateTaxaCnt);
+        const confirmationPopupRef = Vue.ref(null);
         const contentRef = Vue.ref(null);
         const contentStyle = Vue.ref(null);
         const editsExist = Vue.computed(() => occurrenceStore.getCollectingEventEditsExist);
@@ -82,14 +85,19 @@ const occurrenceCollectingEventEditorPopup = {
         }
 
         function deleteEvent() {
-            occurrenceStore.deleteCollectingEventRecord((res) => {
-                if(res === 1){
-                    context.emit('close:popup');
+            const confirmText = 'Are you sure you want to delete this event? This action cannot be undone.';
+            confirmationPopupRef.value.openPopup(confirmText, {cancel: true, falseText: 'No', trueText: 'Yes', callback: (val) => {
+                if(val){
+                    occurrenceStore.deleteCollectingEventRecord((res) => {
+                        if(res === 1){
+                            context.emit('close:popup');
+                        }
+                        else{
+                            showNotification('negative', 'There was an error while deleting the event');
+                        }
+                    });
                 }
-                else{
-                    showNotification('negative', 'There was an error while deleting the collecting event');
-                }
-            });
+            }});
         }
 
         function saveEventEdits() {
@@ -125,6 +133,7 @@ const occurrenceCollectingEventEditorPopup = {
         return {
             collectingEventCollectionArr,
             collectingEventReplicateTaxaCnt,
+            confirmationPopupRef,
             contentRef,
             contentStyle,
             editsExist,
