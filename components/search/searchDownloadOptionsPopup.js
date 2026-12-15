@@ -47,7 +47,7 @@ const searchDownloadOptionsPopup = {
                                     <checkbox-input-element label="Genetic Records" :value="includeGenetic" @update:value="(value) => includeGenetic = value"></checkbox-input-element>
                                     <checkbox-input-element label="Media Records" :value="includeMedia" @update:value="(value) => includeMedia = value"></checkbox-input-element>
                                 </template>
-                                <checkbox-input-element label="MoF Data" :value="includeMof" @update:value="(value) => includeMof = value"></checkbox-input-element>
+                                <checkbox-input-element label="Measurement or Fact Data" :value="includeMof" @update:value="(value) => includeMof = value"></checkbox-input-element>
                             </div>
                         </div>
                     </template>
