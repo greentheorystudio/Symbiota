@@ -638,7 +638,7 @@ const useSearchStore = Pinia.defineStore('search', {
             const formData = new FormData();
             if(options.selections){
                 formData.append('starr', JSON.stringify({
-                    occid: this.getSelectionsIds
+                    occidArr: this.getSelectionsIds
                 }));
             }
             else{
