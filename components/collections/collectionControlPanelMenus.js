@@ -33,7 +33,7 @@ const collectionControlPanelMenus = {
                                     </div>
                                     <div>
                                         <a :href="(clientRoot + '/collections/management/mofFieldManager.php?collid=' + collectionId)" tabindex="0">
-                                            MoF Field Configurations
+                                            Measurement or Fact Field Configurations
                                         </a>
                                     </div>
                                     <div>
