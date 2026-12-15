@@ -67,7 +67,7 @@ $collid = array_key_exists('collid', $_REQUEST) ? (int)$_REQUEST['collid'] : 0;
                                         </template>
                                         <template v-if="includeMof">
                                             <div class="row q-gutter-sm">
-                                                <span>MoF records missing GUID/UUID:</span><span class="text-bold">{{ nullMofCnt }}</span>
+                                                <span>Measurement or Fact records missing GUID/UUID:</span><span class="text-bold">{{ nullMofCnt }}</span>
                                             </div>
                                         </template>
                                         <div class="row q-gutter-sm">
@@ -367,7 +367,7 @@ $collid = array_key_exists('collid', $_REQUEST) ? (int)$_REQUEST['collid'] : 0;
                             adjustUIEnd();
                         }
                         else if(nullMofCnt.value > 0){
-                            const text = 'Generating MoF GUID/UUID values';
+                            const text = 'Generating Measurement or Fact GUID/UUID values';
                             currentProcess.value = 'processMofRecords';
                             addProcessToProcessorDisplay(getNewProcessObject(currentProcess.value, 'single', text));
                             collectionStore.batchPopulateCollectionMofRecordGUIDs(() => {
